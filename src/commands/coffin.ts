@@ -1,8 +1,8 @@
 import { Command } from "commander";
 import * as fs from "fs";
 import * as path from "path";
-import { analyzeContext, MODEL, type ContextAnalysis } from "../services/ai";
-import { localAnalysis, renderCoffinMarkdown, type CoffinFile, type CoffinData } from "../core/coffin";
+import { analyzeContext, MODEL } from "../services/ai";
+import { localAnalysis, renderCoffinMarkdown, type CoffinFile, type CoffinData, type ContextAnalysis } from "../core/coffin";
 export { renderCoffinMarkdown };
 export type { CoffinFile, CoffinData };
 import * as G from "../lib/git";

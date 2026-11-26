@@ -5,10 +5,12 @@ import { spawnSync } from "child_process";
 import * as G from "../lib/git";
 import { theme, header, ok, warn, fail, note, rule, timeAgo, type ExitCode } from "../lib/ui";
 import { COFFIN_JSON, type CoffinData } from "./coffin";
+import { coerceCoffin } from "../core/coffin";
+import { isGitSha, safeRelPath, isShellSafeName } from "../lib/safe";
 
 function loadCoffin(cwd: string): CoffinData | null {
   try {
-    return JSON.parse(fs.readFileSync(path.join(cwd, COFFIN_JSON), "utf-8")) as CoffinData;
+    return coerceCoffin(JSON.parse(fs.readFileSync(path.join(cwd, COFFIN_JSON), "utf-8")));
   } catch {
     return null;
   }
@@ -16,9 +18,12 @@ function loadCoffin(cwd: string): CoffinData | null {
 
 /** Opens a file at a line in the user's editor (VS Code family first). */
 function openInEditor(cwd: string, file: string, line?: number): boolean {
-  const abs = path.join(cwd, file);
-  if (!fs.existsSync(abs)) return false;
+  // SECURITY: the coffin may come from an untrusted repository. Stay inside the project, and never hand a hostile
+  // name to a Windows shell (shell:true is needed there for .cmd launchers).
+  const abs = safeRelPath(cwd, file);
+  if (!abs || !fs.existsSync(abs)) return false;
   const win = process.platform === "win32";
+  if (win && !isShellSafeName(abs)) return false;
   const candidates: [string, string[]][] = [
     ["code", ["-g", `${abs}:${line ?? 1}`]],
     ["kiro", ["-g", `${abs}:${line ?? 1}`]],
@@ -97,6 +102,7 @@ export async function runResurrect(opts: ResurrectOptions = {}): Promise<ExitCod
     if (!data.stash) warn("This coffin has no stash snapshot to restore.");
     else if (!G.isRepo(cwd)) warn("Not a git repository.");
     else if (G.changedFiles().length) warn("Working tree is not clean — refusing to overwrite your current changes.");
+    else if (!isGitSha(data.stash)) warn("The stored stash reference is not a commit hash — refusing to run git with it.");
     else if (G.git(["stash", "apply", data.stash]) === null) fail("Could not apply the stash (it may have been dropped or conflicts).");
     else ok(`Restored your uncommitted changes from stash ${data.stash.slice(0, 8)}.`);
   }

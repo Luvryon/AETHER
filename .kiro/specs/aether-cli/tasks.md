@@ -10,10 +10,14 @@
 - [x] 8. `drift`: env matrix, code usage, secret detection, safe `--fix`, `--ci`
 - [x] 9. `ask`: AI router + weighted offline router
 - [x] 10. End-to-end test suite (12 tests, offline)
-- [x] 11. Landing page (`docs/index.html`)
+- [x] 11. Landing page (now the React app in `web/`, see task 18)
 - [x] 12. Extract pure engines into `src/core` (whisper, oath, drift, sweep)
 - [x] 13. Property-based tests with fast-check (7 properties)
 - [x] 14. MCP server (`aether mcp`) + `.kiro/settings/mcp.json` + session steering + seal-coffin hook
-- [x] 15. Browser playground (`docs/playground.html`) running the bundled core
-- [x] 16. Interactive browser terminal (`docs/terminal.js`, `terminal.html`) over a virtual project, with tests
-- [x] 17. GSAP motion layer (`docs/motion.js`): intro timeline, dock indicator, ScrollTrigger reveals/parallax, balloon burst; reduced-motion safe
+- [x] 15. Browser playground running the shared core
+- [x] 16. Interactive browser terminal over a virtual project, with tests
+- [x] 17. GSAP motion: intro timeline, ScrollTrigger reveals/parallax, swaying tree, balloon burst; reduced-motion safe
+- [x] 18. Rebuild the site as React + TypeScript + Vite (`web/`), importing `src/core` directly; structured (non-HTML) terminal output
+- [x] 19. Apply the Taste Skill: brand tokens, dealt moments (line-carries-colour, word-highlight), copy rules + `copy:lint`
+- [x] 20. Security review with the security-audit skill: 6 findings reproduced, fixed, regression-tested (`SECURITY.md`)
+- [x] 21. CI (CLI on Node 18/20/22, web build/test/lint, npm audit) and GitHub Pages deploy workflow

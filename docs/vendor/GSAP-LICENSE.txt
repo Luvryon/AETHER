@@ -1,3 +1,0 @@
-GSAP (gsap.min.js, ScrollTrigger.min.js) v3.15.1
-Copyright GreenSock / Webflow. Used under the GSAP Standard 'no charge' license:
-https://gsap.com/standard-license

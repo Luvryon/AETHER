@@ -10,8 +10,8 @@ src/lib/scan.ts         project walker (skips node_modules, dist, .git …)
 src/lib/ui.ts           theme + header/ok/warn/fail helpers
 src/core/*.ts           PURE engines (whisper, oath, drift, sweep): no I/O, shared by CLI, MCP and browser
 src/commands/mcp.ts     MCP stdio server; every tool spawns this CLI with an argv array
-src/web.ts              browser entry → esbuild → docs/engine.js (16 KB)
-docs/                   landing page + playground (static, GitHub Pages)
+web/                    React + TypeScript + Vite site (imports src/core via the @core alias); hash router, GSAP
+web/src/shell/          virtual shell for the browser terminal: typed output segments, never HTML
 ```
 
 ## Key decisions

@@ -1,0 +1,20 @@
+.term { position: relative; background: #0a080d; border: 1px solid var(--line-strong); border-radius: var(--radius); overflow: hidden; box-shadow: 0 30px 80px -30px rgba(0, 0, 0, .8); }
+.tabs { display: flex; gap: .25rem; overflow-x: auto; padding: .55rem .6rem; background: var(--p-surface); border-bottom: 1px solid var(--line); scrollbar-width: thin; }
+.tab { flex: none; font: 500 .82rem var(--font-mono); color: var(--p-muted); background: transparent; border: 1px solid transparent; border-radius: var(--radius); padding: .38rem .7rem; cursor: pointer; transition: color .18s, background .18s, transform .18s; }
+.tab:hover { color: var(--p-ink); transform: translateY(-1px); }
+.tab[aria-selected="true"] { color: var(--p-accent-ink); background: var(--p-accent); }
+.bar { display: flex; align-items: center; gap: .5rem; padding: .6rem .9rem; background: var(--p-surface); border-bottom: 1px solid var(--line); font: 500 .78rem var(--font-mono); color: var(--p-muted); }
+.bar i { width: 11px; height: 11px; border-radius: 50%; background: var(--line-strong); }
+.bar i:nth-child(1) { background: #ff6b72; } .bar i:nth-child(2) { background: #ff7a1a; } .bar i:nth-child(3) { background: #7ee0c3; }
+.bar span { margin-left: .5rem; }
+.tty { overflow: auto; padding: 1rem 1.2rem 1.1rem; font: 400 .8rem / 1.62 var(--font-mono); color: #d9d3ee; cursor: text; height: clamp(240px, 30vh, 330px); }
+.tty.tall { height: 62vh; }
+.tty:focus-within { box-shadow: inset 0 0 0 1px rgba(255, 122, 26, .4); }
+.tty-out { margin: 0; white-space: pre-wrap; word-break: break-word; font: inherit; }
+.tty-line { display: flex; gap: .6ch; align-items: baseline; }
+.tty-prompt { color: var(--ok); white-space: nowrap; }
+.tty-prompt b { color: var(--p-accent); font-weight: 500; }
+.tty-in { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: var(--p-ink); font: inherit; caret-color: var(--p-accent); padding: 0; }
+.t-g { color: var(--ok); } .t-r { color: var(--err); } .t-a { color: var(--p-accent); } .t-c { color: var(--info); } .t-d { color: var(--dim); } .t-b { color: var(--p-ink); font-weight: 500; }
+@media (max-width: 700px) { .tty-in { font-size: 16px; } }
+@media (prefers-reduced-motion: reduce) { .tab { transition: none; } }

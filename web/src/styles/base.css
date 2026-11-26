@@ -1,0 +1,27 @@
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--p-bg); color: var(--p-ink); font: 400 1.0625rem/1.6 var(--font-text); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--p-accent); outline-offset: 3px; border-radius: 4px; }
+.wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 var(--pad); }
+.skip { position: absolute; left: -999px; top: 0; }
+.skip:focus { left: 1rem; top: 1rem; background: var(--p-accent); color: var(--p-accent-ink); padding: .5rem .8rem; border-radius: var(--radius); z-index: 99; }
+
+h1, h2, h3 { font-family: var(--font-display); font-weight: 500; margin: 0; }
+h1 { font-size: clamp(2.4rem, 5.4vw, 4.4rem); line-height: 1.02; letter-spacing: -.04em; max-width: 17ch; }
+h2 { font-size: clamp(1.9rem, 3.6vw, 2.8rem); line-height: 1.08; letter-spacing: -.03em; }
+h3 { font-size: 1.15rem; letter-spacing: -.01em; }
+.sub { color: var(--p-muted); max-width: 40rem; margin: .8rem 0 2.2rem; }
+.w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .14em; margin-bottom: -.14em; }
+.h1-word { display: inline-block; }
+.h1-word.accent { color: var(--p-accent); }
+code, .mono { font-family: var(--font-mono); }
+
+.btn { display: inline-flex; align-items: center; gap: .5rem; padding: .78rem 1.3rem; border-radius: var(--radius); font: 500 1rem var(--font-text); text-decoration: none; border: 1px solid var(--line-strong); background: transparent; color: var(--p-ink); cursor: pointer; transition: transform .18s ease, border-color .18s ease, background .18s ease; }
+.btn:hover { transform: translateY(-2px); border-color: var(--p-ink); }
+.btn:active { transform: scale(.98); }
+.btn.primary { background: var(--p-accent); border-color: var(--p-accent); color: var(--p-accent-ink); font-weight: 600; }
+.btn.primary:hover { background: #ff914a; border-color: #ff914a; }
+.linklike { background: none; border: 0; padding: 0 .1rem; margin: 0 .35rem 0 0; color: var(--p-accent); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn { transition: none; } }

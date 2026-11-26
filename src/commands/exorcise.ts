@@ -6,6 +6,7 @@ import { spawnSync } from "child_process";
 import { callAI, extractCodeBlocks } from "../services/ai";
 import { collect, type SourceFile } from "../lib/scan";
 import { escapeRegExp } from "../core/util";
+import { containsSecret } from "../core/redact";
 import { NPM, PYPI, parseManifests, findUsages, type Dep, type Usage, type Zombie, type Severity } from "../core/exorcise";
 import * as G from "../lib/git";
 import { theme, header, ok, warn, fail, note, step, rule, hasAI, noAIHint, type ExitCode } from "../lib/ui";
@@ -25,6 +26,8 @@ interface RegistryInfo { deprecated?: string; modified?: string }
 
 async function registryInfo(name: string): Promise<RegistryInfo | null> {
   try {
+    // npm package names only; anything else (path tricks from an untrusted package.json) never reaches the URL
+    if (!/^(?:@[a-z0-9-~][a-z0-9-._~]*\/)?[a-z0-9-~][a-z0-9-._~]*$/.test(name)) return null;
     const enc = name.replace("/", "%2f");
     const ctl = { timeout: 8000 };
     const latest = await nodeFetch(`https://registry.npmjs.org/${enc}/latest`, ctl);
@@ -58,9 +61,10 @@ async function rewriteUsages(root: string, dep: Dep, z: Zombie, usages: Usage[],
   for (const rel of byFile) {
     const f = src.find((s) => s.rel === rel)!;
     if (f.text.length > 20_000) { warn(`${rel} is too large for a safe automatic rewrite — skipped.`); continue; }
+    if (containsSecret(f.text)) { warn(`${rel} contains what looks like a secret — not sent to the model, skipped.`); continue; }
     step(`Rewriting ${theme.text(rel)} off ${dep.name}…`);
     let raw: string | null = null;
-    try { raw = await callAI(REWRITE_SYSTEM, `Dependency to remove: ${dep.name}\nReplacement: ${z.alt}\nMigration hint: ${z.tip}\nFile: ${rel}\n\n${f.text}`, 0.2); }
+    try { raw = await callAI(REWRITE_SYSTEM, `Dependency to remove: ${dep.name}\nReplacement: ${z.alt}\nMigration hint: ${z.tip}\nFile: ${rel}\n\n${f.text}`, 0.2, { redact: false }); }
     catch (err) { warn(`AI unavailable (${err instanceof Error ? err.message : String(err)}).`); return; }
     const blocks = raw ? extractCodeBlocks(raw) : [];
     if (!blocks.length) { warn(`The model returned no code for ${rel}.`); continue; }

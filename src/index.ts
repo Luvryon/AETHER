@@ -1,6 +1,14 @@
 #!/usr/bin/env node
 import * as dotenv from "dotenv";
+import { installConsoleGuard } from "./lib/safe";
+
+// SECURITY: a repository you are inspecting is untrusted, and so is the `.env` inside it. Settings that decide WHERE your
+// code and API key are sent (or how the model behaves) may only come from the real environment, never from a `.env` file.
+const REAL_ONLY = ["AETHER_BASE_URL", "NEBIUS_MODEL", "AETHER_TIMEOUT_MS"];
+const snapshot = REAL_ONLY.map((k) => [k, process.env[k]] as const);
 dotenv.config();
+for (const [k, v] of snapshot) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
+installConsoleGuard();
 
 import { Command } from "commander";
 import { coffinCommand } from "./commands/coffin";

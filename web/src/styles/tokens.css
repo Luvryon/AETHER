@@ -1,0 +1,14 @@
+/* Tokens generated with the Taste Skill's `start.mjs brand` from the client's own colours (the artwork: black, orange, bone),
+   type pairing Gabarito / Figtree / DM Mono, sharp radius for a developer tool. */
+:root {
+  --p-bg: #0d0a10; --p-surface: #17121d; --p-ink: #efe6d4; --p-muted: #a79fb5;
+  --p-accent: #ff7a1a; --p-accent-ink: #0d0a10;
+  --p-inv-bg: #efe6d4; --p-inv-ink: #0d0a10; --p-inv-muted: #5d5560;
+  --line: #2c2433; --line-strong: #3d3346;
+  --ok: #7ee0c3; --err: #ff6b72; --info: #7cc4f5; --dim: #8a8192;
+  --font-display: "Gabarito Variable", "Gabarito", system-ui, sans-serif;
+  --font-text: "Figtree Variable", "Figtree", system-ui, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --radius: 6px; --wrap: 1160px; --pad: clamp(1.1rem, 4vw, 2rem); --gutter: clamp(12px, 2vw, 28px);
+  color-scheme: dark;
+}

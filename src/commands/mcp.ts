@@ -1,5 +1,6 @@
 import { Command } from "commander";
 import * as fs from "fs";
+import * as path from "path";
 import * as readline from "readline";
 import { spawnSync } from "child_process";
 
@@ -13,6 +14,19 @@ import { spawnSync } from "child_process";
 
 const VERSION = "3.0.0";
 const CLI = fs.realpathSync(process.argv[1]);
+
+/**
+ * SECURITY: the caller is a model that may have read untrusted content. Every tool is confined to the workspace the server
+ * was started in (or AETHER_MCP_ROOT); `cwd` and `path` arguments that resolve outside it are refused, symlinks included.
+ */
+const ROOT = fs.realpathSync(process.env.AETHER_MCP_ROOT || process.cwd());
+function insideRoot(p: string): boolean { return p === ROOT || p.startsWith(ROOT + path.sep); }
+function resolveCwd(raw: unknown): string | null {
+  const want = typeof raw === "string" && raw ? path.resolve(ROOT, raw) : ROOT;
+  let real: string;
+  try { real = fs.realpathSync(want); } catch { return null; }
+  return insideRoot(real) && fs.statSync(real).isDirectory() ? real : null;
+}
 
 interface Tool {
   name: string;
@@ -29,7 +43,7 @@ const TOOLS: Tool[] = [
     name: "aether_coffin",
     description: "Freeze the developer's working context (branch, files, last-edited lines, git stash snapshot, summary) into COFFIN.md. Call this when the user is stopping work.",
     inputSchema: { type: "object", properties: { note: { type: "string", description: "What the user was working on" }, cwd: cwdProp }, required: ["note"] },
-    args: (a) => ["coffin", str(a.note) || "unspecified work"],
+    args: (a) => ["coffin", "--", str(a.note) || "unspecified work"],
   },
   {
     name: "aether_resurrect",
@@ -41,7 +55,7 @@ const TOOLS: Tool[] = [
     name: "aether_sweep",
     description: "Find dead code: functions/classes with zero references and orphan files, with file:line and confidence.",
     inputSchema: { type: "object", properties: { path: { type: "string", description: "Optional file or directory to report on" }, cwd: cwdProp } },
-    args: (a) => (str(a.path) && !str(a.path).startsWith("-") ? ["sweep", str(a.path)] : ["sweep"]),
+    args: (a) => (str(a.path) ? ["sweep", "--", str(a.path)] : ["sweep"]),
   },
   {
     name: "aether_drift",
@@ -59,19 +73,20 @@ const TOOLS: Tool[] = [
     name: "aether_whisper",
     description: "Translate a cryptic error message into a plain-language cause and fix.",
     inputSchema: { type: "object", properties: { error: { type: "string", description: "The exact error text" } }, required: ["error"] },
-    args: (a) => ["whisper", str(a.error)],
+    args: (a) => ["whisper", "--", str(a.error)],
   },
   {
     name: "aether_oath",
     description: "Judge a commit message (validate only, never commits). Returns whether it is acceptable and three better alternatives if not.",
     inputSchema: { type: "object", properties: { message: { type: "string" }, cwd: cwdProp }, required: ["message"] },
-    args: (a) => ["oath", "--no-commit", str(a.message)],
+    args: (a) => ["oath", "--no-commit", "--", str(a.message)],
   },
 ];
 
 function runTool(tool: Tool, a: Record<string, unknown>): { text: string; isError: boolean } {
-  const cwd = str(a.cwd) || process.cwd();
-  if (!fs.existsSync(cwd) || !fs.statSync(cwd).isDirectory()) return { text: `Directory not found: ${cwd}`, isError: true };
+  const cwd = resolveCwd(a.cwd);
+  if (!cwd) return { text: `Refused: cwd must be an existing directory inside the MCP workspace (${ROOT}).`, isError: true };
+  if (str(a.path)) { const p = path.resolve(cwd, str(a.path)); if (!insideRoot(p)) return { text: "Refused: path is outside the MCP workspace.", isError: true }; }
   const r = spawnSync(process.execPath, [CLI, ...tool.args(a)], {
     cwd,
     encoding: "utf-8",

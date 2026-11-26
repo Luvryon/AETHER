@@ -46,9 +46,16 @@
 3. THE SYSTEM SHALL NOT respond to notifications, and SHALL return JSON-RPC errors for unknown tools and methods.
 
 ## R9 Browser playground
-1. THE SYSTEM SHALL bundle the pure engines in `src/core` for the browser (`docs/engine.js`) so the playground runs the same code as the CLI.
+1. THE SYSTEM SHALL import the pure engines in `src/core` directly into the web app so the playground and terminal run the same code as the CLI.
 2. THE SYSTEM SHALL run entirely client-side and upload nothing.
-3. THE SYSTEM SHALL provide an interactive terminal (`docs/terminal.html`): a virtual shell over an in-memory project supporting `aether <ritual>`, natural language, `git status/add/commit/log` (with the oath hook), `ls`, `cat`, `echo >>`, history, Tab completion; output SHALL be HTML-escaped.
+3. THE SYSTEM SHALL provide an interactive terminal (route `/terminal`): a virtual shell over an in-memory project supporting `aether <ritual>`, natural language, `git status/add/commit/log` (with the oath hook), `ls`, `cat`, `echo >>`, history, Tab completion; output SHALL be HTML-escaped.
 
 ## R10 Property-based testing
 1. THE SYSTEM SHALL check with fast-check that: validators are total; every `oath` suggestion passes the validator; `parseEnv` round-trips; no secret value ever reaches a generated `.env.example`; a referenced function is never reported dead.
+
+## R11 Security
+1. THE SYSTEM SHALL NOT take `AETHER_BASE_URL`, `NEBIUS_MODEL` or `AETHER_TIMEOUT_MS` from a `.env` file, and SHALL refuse non-https, non-local base URLs.
+2. THE SYSTEM SHALL redact secrets from everything sent to a model, and SHALL skip files containing secrets in `exorcise --rewrite`.
+3. THE SYSTEM SHALL pass MCP tool arguments after `--` and confine every tool to the workspace root.
+4. THE SYSTEM SHALL strip terminal control sequences from output and validate `.aether/coffin.json` field by field.
+5. THE WEB APP SHALL render terminal output as text nodes only.

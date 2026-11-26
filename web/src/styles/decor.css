@@ -1,0 +1,43 @@
+.stage { position: absolute; left: 0; right: 0; top: 0; height: min(1150px, 135vh); overflow: hidden; z-index: 0; pointer-events: none; -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
+.stage * { pointer-events: none; }
+/* cracks are the backmost layer and stay calm */
+.cracks { position: absolute; left: 0; top: 0; width: 100%; height: 520px; object-fit: cover; object-position: top; opacity: .26; -webkit-mask-image: linear-gradient(#000 35%, transparent); mask-image: linear-gradient(#000 35%, transparent); animation: breathe 9s ease-in-out infinite; }
+@keyframes breathe { 50% { opacity: .36; } }
+
+.blob { position: absolute; border-radius: 50%; filter: blur(70px); mix-blend-mode: screen; will-change: transform; }
+.b1 { width: 520px; height: 520px; left: -10%; top: 140px; background: radial-gradient(circle, rgba(255, 122, 26, .3), transparent 66%); animation: drift1 22s ease-in-out infinite alternate; }
+.b2 { width: 640px; height: 640px; right: 2%; top: -80px; background: radial-gradient(circle, rgba(229, 72, 77, .24), transparent 66%); animation: drift2 27s ease-in-out infinite alternate; }
+.b3 { width: 560px; height: 560px; left: 32%; top: 420px; background: radial-gradient(circle, rgba(255, 122, 26, .2), transparent 66%); animation: drift3 31s ease-in-out infinite alternate; }
+@keyframes drift1 { to { transform: translate(160px, 90px) scale(1.15); } }
+@keyframes drift2 { to { transform: translate(-140px, 120px) scale(.9); } }
+@keyframes drift3 { to { transform: translate(120px, -100px) scale(1.2); } }
+.band { position: absolute; height: 2px; width: 55%; left: -10%; background: linear-gradient(90deg, transparent, #ff6b72, transparent); opacity: 0; animation: sweep 9s ease-in-out infinite; }
+@keyframes sweep { 0% { opacity: 0; transform: translateX(-20%) rotate(-17deg); } 25% { opacity: .6; } 60% { opacity: 0; transform: translateX(130%) rotate(-17deg); } 100% { opacity: 0; transform: translateX(130%) rotate(-17deg); } }
+
+.moon { position: absolute; right: -5vw; top: 70px; width: clamp(280px, 40vw, 560px); opacity: .92; filter: drop-shadow(0 0 48px rgba(250, 225, 120, .4)); }
+.bats { position: absolute; top: 110px; left: 0; width: min(70vw, 900px); opacity: .3; filter: brightness(0) invert(1) sepia(.3); animation: fly 42s linear infinite; }
+.bats.rev { top: 310px; width: min(46vw, 600px); opacity: .18; animation: flyR 64s linear infinite -20s; }
+@keyframes fly { from { transform: translate(-80%, 0); } 50% { transform: translate(60vw, -40px); } to { transform: translate(130vw, 10px); } }
+@keyframes flyR { from { transform: translate(130vw, 0) scaleX(-1); } 50% { transform: translate(40vw, 30px) scaleX(-1); } to { transform: translate(-80%, -20px) scaleX(-1); } }
+.haunt { position: absolute; top: 440px; left: 0; width: 300px; opacity: 0; filter: invert(1) blur(.6px) drop-shadow(0 0 18px rgba(167, 159, 181, .5)); animation: haunt 34s ease-in-out infinite; }
+@keyframes haunt { 0% { transform: translate(-30vw, 0) rotate(-6deg); opacity: 0; } 15% { opacity: .17; } 50% { transform: translate(45vw, -60px) rotate(4deg); opacity: .22; } 85% { opacity: .12; } 100% { transform: translate(110vw, 20px) rotate(-3deg); opacity: 0; } }
+.witch { position: absolute; top: 200px; left: 0; width: clamp(180px, 22vw, 360px); transform: translateX(-32vw); filter: drop-shadow(0 0 10px rgba(255, 122, 26, .6)) drop-shadow(0 0 28px rgba(255, 122, 26, .28)); }
+.spider { position: absolute; left: clamp(1rem, 8vw, 7rem); top: 0; display: flex; flex-direction: column; align-items: center; transform-origin: top center; animation: spidersway 5s ease-in-out infinite alternate; }
+.spider i { display: block; width: 2px; height: 36px; background: linear-gradient(#a79fb5, #6f677a); }
+.spider img { width: 86px; filter: drop-shadow(0 0 2px #a79fb5) drop-shadow(0 0 12px rgba(167, 159, 181, .45)); }
+@keyframes spidersway { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+
+/* claws that slash across a panel */
+.claws { position: absolute; right: 6%; top: -6%; width: 62%; opacity: 0; pointer-events: none; z-index: 3; filter: brightness(1.8) saturate(1.5) drop-shadow(0 0 14px rgba(200, 15, 40, .7)); }
+.term.bleed, .pg-panel.bleed { animation: bleed .9s ease-out; }
+@keyframes bleed { 0% { box-shadow: 0 0 0 2px #ff6b72, 0 0 60px 8px rgba(190, 15, 45, .65); } 100% { box-shadow: 0 30px 80px -30px rgba(0, 0, 0, .8); } }
+
+/* balloon + beads */
+.balloon-stage { position: relative; height: 370px; pointer-events: none; }
+.balloon { position: absolute; left: 50%; bottom: 0; width: 150px; margin-left: -75px; transform-origin: 50% 100%; transform: scale(.5); cursor: pointer; pointer-events: auto; user-select: none; }
+.bead { position: absolute; border-radius: 50%; pointer-events: none; will-change: transform, opacity; z-index: 5; box-shadow: inset -1px -1px 2px rgba(0, 0, 0, .28), inset 1px 1px 2px rgba(255, 255, 255, .55); }
+.ring { position: absolute; border: 2px solid #fbe9d0; border-radius: 50%; pointer-events: none; z-index: 4; }
+.flash { position: absolute; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, rgba(255, 255, 255, .95), rgba(255, 200, 120, .5) 45%, transparent 70%); z-index: 4; }
+@media (max-width: 900px) { .balloon-stage { height: 320px; } .witch { top: 150px; } }
+@media (max-width: 700px) { .moon { opacity: .6; } }
+@media (prefers-reduced-motion: reduce) { .cracks, .blob, .band, .bats, .spider, .term.bleed, .pg-panel.bleed { animation: none; } .haunt, .witch { display: none; } .balloon { transform: scale(.9); } }

@@ -4,6 +4,7 @@ import * as path from "path";
 import * as readline from "readline";
 import { spawnSync } from "child_process";
 import { suggestCommitMessages } from "../services/ai";
+import { shQuote } from "../lib/safe";
 import * as G from "../lib/git";
 import { theme, header, ok, warn, fail, note, step, rule, hasAI, noAIHint, type ExitCode } from "../lib/ui";
 
@@ -175,7 +176,7 @@ function installHook(): ExitCode {
   const cli = fs.realpathSync(process.argv[1]).replace(/\\/g, "/");
   const node = process.execPath.replace(/\\/g, "/");
   fs.mkdirSync(path.dirname(target), { recursive: true });
-  fs.writeFileSync(target, `#!/bin/sh\n${MARKER}\nexec "${node}" "${cli}" oath --hook "$1"\n`, { mode: 0o755 });
+  fs.writeFileSync(target, `#!/bin/sh\n${MARKER}\nexec ${shQuote(node)} ${shQuote(cli)} oath --hook "$1"\n`, { mode: 0o755 });
   ok(`Installed ${theme.dim(target)}`);
   note('Try it:  git commit --allow-empty -m "fix bug"');
   console.log();

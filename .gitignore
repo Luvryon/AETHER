@@ -164,3 +164,16 @@ common/temp/
 
 # ── Diagnostic reports ────────────────────────────────────────────────────────
 report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
+
+# web app
+web/node_modules/
+web/dist/
+web/copy.md
+
+# Taste Skill working state
+.taste-skill/
+
+# Optional: ignore skill demo assets to reduce repo size
+# .kiro/skills/design-taste-frontend/assets/photos/
+# .kiro/skills/design-taste-frontend/assets/scenes/_demo/
+# .kiro/skills/design-taste-frontend/assets/moments/_demo/

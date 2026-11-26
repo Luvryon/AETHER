@@ -1,4 +1,7 @@
-import type { ContextAnalysis } from "../services/ai";
+export interface ContextAnalysis {
+  context_summary: string;
+  next_steps: string[];
+}
 
 // Pure coffin helpers: no I/O, runs in Node and in the browser.
 
@@ -79,3 +82,34 @@ _Analysis: ${d.source === "ai" ? `AI · ${d.model}` : "local heuristics"} · sea
 `;
 }
 
+
+/** Validates a coffin read from disk. The file may come from an untrusted repository: every field is re-typed, nothing is trusted. */
+export function coerceCoffin(x: unknown): CoffinData | null {
+  if (!x || typeof x !== "object" || Array.isArray(x)) return null;
+  const o = x as Record<string, unknown>;
+  const str = (v: unknown, d = ""): string => (typeof v === "string" ? v : d);
+  const strs = (v: unknown, n: number): string[] => (Array.isArray(v) ? v.filter((i): i is string => typeof i === "string").slice(0, n) : []);
+  const files: CoffinFile[] = Array.isArray(o.files)
+    ? o.files
+        .filter((f): f is Record<string, unknown> => !!f && typeof f === "object")
+        .map((f) => ({ file: str(f.file), status: str(f.status), label: str(f.label), line: typeof f.line === "number" && Number.isFinite(f.line) ? f.line : undefined }))
+        .filter((f) => f.file)
+        .slice(0, 200)
+    : [];
+  return {
+    version: 1,
+    sealedAt: str(o.sealedAt, new Date(0).toISOString()),
+    cwd: str(o.cwd),
+    note: str(o.note),
+    branch: typeof o.branch === "string" ? o.branch : null,
+    head: typeof o.head === "string" ? o.head : null,
+    stash: typeof o.stash === "string" ? o.stash : null,
+    isGitRepo: o.isGitRepo === true,
+    files,
+    summary: str(o.summary),
+    nextSteps: strs(o.nextSteps, 10),
+    resume: strs(o.resume, 5),
+    source: o.source === "ai" ? "ai" : "local",
+    model: typeof o.model === "string" ? o.model : undefined,
+  };
+}

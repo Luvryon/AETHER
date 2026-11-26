@@ -1,0 +1,102 @@
+/* every in-flow child of a page sits above the backdrop */
+.page { position: relative; }
+.page > *:not(.stage) { position: relative; z-index: 2; }
+
+/* ── hero: text on top, a rule, the terminal below ── */
+.hero { padding: clamp(2rem, 5vw, 3.25rem) 0 1.2rem; }
+.lede { font-size: 1.15rem; color: var(--p-muted); max-width: 44rem; margin: 1.2rem 0 1.6rem; }
+.cta { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; }
+.proof { display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; margin: 1.4rem 0 0; padding: 0; list-style: none; color: var(--p-muted); font-size: .95rem; }
+.proof li::before { content: ""; display: inline-block; width: .45rem; height: .45rem; border-radius: 50%; background: var(--ok); margin-right: .55rem; vertical-align: .08em; }
+.hero-rule { border: 0; height: 1px; margin: 2rem 0 1.5rem; background: linear-gradient(90deg, transparent, var(--line-strong) 10%, var(--line-strong) 90%, transparent); position: relative; overflow: visible; }
+.hero-rule::after { content: ""; position: absolute; left: 50%; top: -3px; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%; background: var(--err); box-shadow: 0 0 12px 2px rgba(255, 107, 114, .5); }
+.hero .tty { height: clamp(240px, 30vh, 330px); }
+
+/* ── graveyard band ── */
+.yard { margin-top: .5rem; }
+.yard svg { display: block; width: 100%; height: auto; }
+.stone { cursor: pointer; outline: none; }
+.stone .body { fill: #241c2c; stroke: var(--line-strong); stroke-width: 2; transition: fill .25s, stroke .25s; }
+.stone:hover .body, .stone:focus-visible .body { fill: #2f2539; stroke: var(--p-muted); }
+.stone[aria-pressed="true"] .body { stroke: var(--p-accent); fill: #33252a; }
+.stone[aria-pressed="true"] { filter: drop-shadow(0 0 12px rgba(255, 122, 26, .55)); }
+.stone .trickle { fill: none; stroke: #c1122f; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 60; transition: stroke-dashoffset 1.4s ease-out; }
+.ghost { transition: transform .7s cubic-bezier(.3, .9, .3, 1); }
+.ghost image { filter: drop-shadow(0 0 14px rgba(239, 230, 212, .5)); }
+.ghost .bob { animation: bob 3.4s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(-7px); } }
+
+/* ── section 2: big flipped tree + pumpkin stack, with the haunted house as the divider ── */
+.s2 { --band: clamp(300px, 29vw, 560px); --hw: clamp(520px, 50vw, 980px); position: relative; }
+.s2::after { content: ""; position: absolute; left: 0; right: 0; bottom: calc(var(--hw) * .141); height: calc(var(--hw) * .55); background: radial-gradient(ellipse at 78% 100%, rgba(255, 122, 26, .22), transparent 62%); pointer-events: none; z-index: 0; }
+.s2-body { padding-left: max(var(--pad), calc(var(--band) - max(0px, (100vw - var(--wrap)) / 2))); padding-bottom: calc(var(--hw) * .5); padding-top: clamp(3rem, 7vw, 5rem); position: relative; z-index: 2; }
+.tree-big { position: absolute; left: 0; top: .5rem; width: calc(var(--band) * 1.17); pointer-events: none; z-index: 1; }
+.branch-wrap { margin-left: -4%; transform: scaleX(-1); }
+.branch2 { display: block; width: 100%; transform-origin: 92% 2%; filter: drop-shadow(0 0 22px rgba(255, 122, 26, .5)); }
+.s2 > .totem { position: absolute; left: max(1rem, calc(var(--band) * .1)); bottom: calc(var(--hw) * .141 - 4px); width: clamp(150px, 15vw, 280px); pointer-events: none; z-index: 1; animation: flick 4.5s steps(1) infinite; }
+.s2-ground { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--hw) * .141); background: #000; z-index: 1; }
+.s2-house { position: absolute; right: 0; bottom: 0; width: var(--hw); transform: scaleX(-1); z-index: 1; pointer-events: none; filter: drop-shadow(0 0 40px rgba(255, 122, 26, .16)); }
+@keyframes flick { 0%, 100% { filter: drop-shadow(0 0 22px rgba(255, 140, 30, .6)) brightness(1); } 38% { filter: drop-shadow(0 0 8px rgba(255, 140, 30, .3)) brightness(.8); } 41% { filter: drop-shadow(0 0 30px rgba(255, 160, 40, .85)) brightness(1.15); } }
+@media (max-width: 900px) { .s2 { --band: 0px; --hw: 100vw; } .tree-big { width: 240px; opacity: .55; top: 0; } .s2 > .totem { display: none; } .s2-body { padding-left: var(--pad); padding-bottom: calc(var(--hw) * .45); } }
+
+dl.rituals { margin: 0; border-top: 1px solid var(--line-strong); }
+dl.rituals .row { display: grid; grid-template-columns: minmax(0, 13rem) 1fr; border-bottom: 1px solid var(--line-strong); transition: background .2s, transform .2s; }
+dl.rituals .row:hover { background: rgba(255, 255, 255, .025); transform: translateX(2px); }
+dl.rituals dt, dl.rituals dd { margin: 0; padding: 1.05rem 0; }
+dl.rituals dt { font: 500 .98rem var(--font-mono); color: var(--p-accent); padding-right: 1rem; }
+dl.rituals dt small { display: block; font: 400 .82rem var(--font-text); color: var(--p-muted); margin-top: .2rem; }
+@media (max-width: 700px) { dl.rituals .row { grid-template-columns: 1fr; } dl.rituals dt { padding-bottom: 0; } dl.rituals dd { padding-top: .3rem; } }
+
+/* ── section 3: new ground + the line that carries the colour ── */
+.s3 { background: var(--p-inv-bg); color: var(--p-inv-ink); padding: var(--gutter); position: relative; z-index: 2; }
+.s3 .panel { --p: 0%; position: relative; background: var(--p-bg); border-radius: 10px; overflow: hidden; isolation: isolate; }
+.s3 .panel::before { content: ""; position: absolute; inset: 0; background: var(--p-inv-bg); clip-path: inset(var(--p) 0 0 0); z-index: -1; }
+.s3 .panel::after { content: ""; position: absolute; left: 0; right: 0; top: var(--p); height: 1px; background: var(--p-accent); box-shadow: 0 0 14px rgba(255, 122, 26, .8); }
+.panel-in { padding-block: clamp(3rem, 7vw, 5.5rem); }
+.s3 .sub { color: var(--p-inv-muted); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.5rem, 4vw, 3.5rem); }
+@media (max-width: 800px) { .two { grid-template-columns: 1fr; } }
+.s3 h3 { margin: 0 0 .6rem; }
+.s3 ul { margin: 0; padding-left: 1.1rem; color: var(--p-inv-muted); }
+.s3 li { margin: .45rem 0; }
+
+/* ── section 4: word-highlight statement ── */
+.s4 { padding-block: clamp(5rem, 12vw, 9rem); }
+.statement { font: 500 clamp(2rem, 5.4vw, 4.6rem) / 1.1 var(--font-display); letter-spacing: -.035em; margin: 0; }
+.statement .line { display: block; }
+.statement .line.right { text-align: right; }
+.statement .line.center { text-align: center; }
+.statement .line.left { text-align: left; }
+.hl-w.strong { color: var(--p-accent); }
+.fact { color: var(--p-muted); margin: 2rem 0 0; max-width: 34rem; }
+
+/* ── section 5: Kiro ── */
+.s5 { padding-block: clamp(3rem, 8vw, 6rem); border-top: 1px solid var(--line); }
+.kiro-grid { align-items: start; }
+.tree { margin: 0; background: #0a080d; border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 1.2rem 1.3rem; font: 400 .86rem / 1.8 var(--font-mono); color: var(--p-ink); overflow-x: auto; }
+.tree em { font-style: normal; color: var(--dim); }
+.points { margin: 0; padding: 0; list-style: none; display: grid; gap: 1.1rem; }
+.points li { color: var(--p-muted); padding-left: 1rem; border-left: 2px solid var(--line-strong); transition: border-color .2s, transform .2s; }
+.points li:hover { border-color: var(--p-accent); transform: translateY(-2px); }
+.points b { display: block; color: var(--p-ink); font-weight: 500; font-family: var(--font-display); font-size: 1.1rem; }
+
+/* ── section 6: quick start ── */
+.s6 { position: relative; padding: clamp(11rem, 18vw, 15rem) 0 clamp(7rem, 10vw, 9rem); border-top: 1px solid var(--line); }
+.bunting-wrap { position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: center; pointer-events: none; z-index: 1; }
+.bunting { width: min(60%, 560px); height: auto; transform-origin: 50% 0; }
+.start-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 2.5rem; align-items: center; position: relative; z-index: 2; }
+@media (max-width: 900px) { .start-grid { grid-template-columns: 1fr; } }
+.code-wrap { position: relative; }
+.code { margin: 0; background: #0a080d; border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 1.1rem 1.2rem; overflow: auto; font: 400 .85rem / 1.75 var(--font-mono); color: var(--p-ink); }
+.code .cm { color: var(--dim); }
+.copy { position: absolute; right: .7rem; top: .7rem; z-index: 2; font: 500 .75rem var(--font-mono); padding: .35rem .65rem; border-radius: var(--radius); border: 1px solid var(--line-strong); background: var(--p-surface); color: var(--p-muted); cursor: pointer; transition: color .2s, border-color .2s; }
+.copy:hover { color: var(--p-ink); border-color: var(--p-accent); }
+
+/* ── footer ── */
+.footer { position: relative; border-top: 1px solid var(--line-strong); padding: 2rem 0 2.4rem; color: var(--p-muted); font-size: .92rem; }
+.foot { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: space-between; align-items: flex-end; }
+.walker { position: absolute; left: 0; bottom: calc(100% - 3px); width: 150px; pointer-events: none; z-index: 40; mix-blend-mode: screen; }
+.walker video { display: block; width: 100%; height: auto; aspect-ratio: 420 / 562; }
+.sign { display: block; width: 130px; transform-origin: 50% 100%; animation: swing 5s ease-in-out infinite alternate; }
+@keyframes swing { from { transform: rotate(-1.8deg); } to { transform: rotate(1.8deg); } }
+@media (prefers-reduced-motion: reduce) { .ghost .bob, .s2 > .totem, .sign { animation: none; } .ghost { transition: none; } dl.rituals .row, .points li { transition: none; } }
