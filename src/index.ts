@@ -20,6 +20,8 @@ import { exorciseCommand } from "./commands/exorcise";
 import { driftCommand } from "./commands/drift";
 import { askCommand, runAether } from "./commands/aether";
 import { mcpCommand } from "./commands/mcp";
+import { engineCommands } from "./commands/engine";
+import { serveCommand } from "./commands/serve";
 
 const program = new Command();
 
@@ -30,20 +32,28 @@ program
       '  Speak naturally:   aether "save my work, I was fixing the reset-token bug"\n' +
       "  Or call a ritual:  coffin · resurrect · whisper · oath · sweep · exorcise · drift"
   )
-  .version("3.0.0")
+  .version("1.0.0")
   .argument("[request...]", "a request in plain English")
   .option("--dry-run", "show which ritual would run, without running it")
+  .enablePositionalOptions() // root options (--dry-run…) apply only BEFORE a subcommand: `oath ship --dry-run` belongs to ship
   .showHelpAfterError("(run `aether --help` for the list of rituals)");
 
-[coffinCommand, resurrectCommand, whisperCommand, oathCommand, sweepCommand, exorciseCommand, driftCommand, askCommand, mcpCommand].forEach((c) => program.addCommand(c));
+[coffinCommand, resurrectCommand, whisperCommand, oathCommand, sweepCommand, exorciseCommand, driftCommand, askCommand, mcpCommand, ...engineCommands, serveCommand].forEach((c) => program.addCommand(c));
 
 program.action(async (request: string[], o: { dryRun?: boolean }) => {
   if (!request.length) return program.help();
   process.exitCode = await runAether(request.join(" "), o);
 });
 
+// `aether oath [options] -- <text>`: the text is a commit message even when it equals a subcommand name ("push", "ship"…).
+const argv = process.argv.slice();
+if (argv[2] === "oath") {
+  const d = argv.indexOf("--");
+  if (d > 2 && argv.slice(3, d).every((t) => t.startsWith("-"))) argv.splice(3, 0, "_msg");
+}
+
 program
-  .parseAsync(process.argv)
+  .parseAsync(argv)
   .then(() => process.exit(process.exitCode ?? 0)) // the HTTP client may keep handles open; exit once work is done
   .catch((err) => {
     console.error(err instanceof Error ? err.message : err);

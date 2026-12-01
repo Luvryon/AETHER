@@ -3,6 +3,8 @@ import * as fs from "fs";
 import * as path from "path";
 import { callAI, extractJson } from "../services/ai";
 import { collect } from "../lib/scan";
+import { gitRun } from "../lib/git";
+import { secretPathReason } from "../engine/secrets";
 import { keysUsedIn, parseEnv, analyzeDrift, buildExample, BUILTIN, exampleValue, type EnvFile } from "../core/drift";
 import { theme, header, ok, warn, fail, note, step, rule, hasAI, type ExitCode } from "../lib/ui";
 
@@ -23,6 +25,13 @@ function keysUsedInCode(dir: string): Map<string, string> {
   return keysUsedIn(collect(dir, new Set([".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".py", ".php", ".rb", ".go"])));
 }
 
+/** Secret-class files that git TRACKS: their values are already in history, whatever .gitignore says now. */
+export function trackedSecrets(dir: string): { level: "error"; msg: string }[] {
+  const r = gitRun(["ls-files", "-z"], { cwd: dir, readOnly: true });
+  if (!r.ok) return [];
+  return r.stdout.split("\0").filter(Boolean).flatMap((p) => { const why = secretPathReason(p); return why ? [{ level: "error" as const, msg: `${p} is tracked by git (${why}): its secrets are already in your history. Run: git rm --cached ${p} · ignore it · rotate every secret in it` }] : []; });
+}
+
 // ─── Core ──────────────────────────────────────────────────────────────────────
 
 export interface DriftOptions { fix?: boolean; ai?: boolean; ci?: boolean; json?: boolean }
@@ -38,13 +47,15 @@ export async function runDrift(dir: string | undefined, opts: DriftOptions = {})
 
   if (!opts.json) header("📊", "CONFIG DRIFT DETECTOR", "Keeping every environment in agreement", theme.info);
 
+  const leaked = trackedSecrets(root);
   if (!all.length) {
-    if (opts.json) console.log(JSON.stringify({ files: [], issues: [] }));
-    else { warn("No .env files found."); if (used.size) note(`Your code reads ${used.size} variable(s) — run with --fix to generate a .env.example.`); }
-    if (!(opts.fix && used.size)) return 0;
+    if (opts.json) console.log(JSON.stringify({ files: [], issues: leaked }));
+    else { warn("No .env files found."); if (used.size) note(`Your code reads ${used.size} variable(s) — run with --fix to generate a .env.example.`); leaked.forEach((i) => fail(i.msg)); }
+    if (!(opts.fix && used.size)) return opts.ci && leaked.length ? 1 : 0;
   }
 
   const { union, unique } = analyzeDrift(all, exampleFile, used);
+  unique.push(...leaked);
   if (opts.json) { console.log(JSON.stringify({ files: all.map((f) => f.name), used: [...used.keys()], issues: unique }, null, 2)); return unique.some((i) => i.level === "error") && opts.ci ? 1 : 0; }
 
   note(`Compared: ${all.map((f) => f.name).join(", ") || "(none)"}  ·  ${used.size} variable(s) read in code`);

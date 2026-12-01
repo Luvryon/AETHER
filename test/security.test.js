@@ -97,7 +97,7 @@ test("MCP ·  normal in-workspace calls still work", () => {
   assert.match(res[2].result.content[0].text, /coffin is sealed/);
 });
 
-test("F5 · terminal escape sequences from file names never reach the terminal", async () => {
+test("F5 · terminal escape sequences from file names never reach the terminal", { skip: process.platform === "win32" ? "NTFS cannot represent ESC/OSC in file names" : false }, async () => {
   const { dir } = repo();
   fs.writeFileSync(path.join(dir, "evil\x1b]0;PWNED-TITLE\x07.js"), "function zzzUnused() {}\n");
   const r = await run(["sweep"], { cwd: dir });
@@ -116,7 +116,7 @@ test("F6 · an untrusted .aether/coffin.json: controls stripped, bad stash and e
   assert.equal(bad.code, 0, "a malformed coffin must not crash the CLI");
 });
 
-test("hook script quoting: the installed hook survives odd characters in paths", () => {
+test("hook script quoting: the installed hook survives odd characters in paths", { skip: process.platform === "win32" ? "needs sh" : false }, () => {
   assert.equal(shQuote("a'b"), "'a'\\''b'");
   const out = spawnSync("sh", ["-c", `printf %s ${shQuote("it's $(whoami) `x` \"y\"")}`], { encoding: "utf-8" }).stdout;
   assert.equal(out, "it's $(whoami) `x` \"y\"");
@@ -153,4 +153,16 @@ test("PBT · safeRelPath: the result is always inside the root, or null", () => 
     assert.ok(r === null || r === root || r.startsWith(root + path.sep));
   }), { numRuns: 800 });
   assert.equal(isGitSha("--help"), false); assert.equal(isGitSha("a1b2c3d4"), true);
+});
+
+test("redact: the exact value of a configured credential is removed in ANY format; short values and unrelated variables are left alone", () => {
+  const { redactSecrets, REDACTED } = require("../dist/core/redact.js");
+  const saved = { a: process.env.MY_SERVICE_API_KEY, b: process.env.APP_MODE, c: process.env.SHORT_TOKEN };
+  try {
+    process.env.MY_SERVICE_API_KEY = "zz-Unusual_Format-0123456789abcdef"; process.env.APP_MODE = "production-mode-long-value"; process.env.SHORT_TOKEN = "abc123";
+    const t = redactSecrets("401 bad key zz-Unusual_Format-0123456789abcdef (twice: zz-Unusual_Format-0123456789abcdef) mode=production-mode-long-value token abc123");
+    assert.ok(!t.includes("zz-Unusual"), t); assert.ok(t.includes("production-mode-long-value"), "only credential-named variables count"); assert.ok(t.includes("abc123"), "values under 12 chars are never treated as keys");
+    assert.equal(redactSecrets(t), t, "idempotent"); assert.equal(redactSecrets("nothing secret here"), "nothing secret here");
+    delete process.env.MY_SERVICE_API_KEY; assert.ok(redactSecrets("zz-Unusual_Format-0123456789abcdef").includes("zz-Unusual"), "once the credential is no longer configured it is no longer special");
+  } finally { for (const [k, v] of [["MY_SERVICE_API_KEY", saved.a], ["APP_MODE", saved.b], ["SHORT_TOKEN", saved.c]]) { if (v === undefined) delete process.env[k]; else process.env[k] = v; } }
 });

@@ -10,7 +10,11 @@
       "autoApprove": [
         "aether_whisper",
         "aether_oath",
-        "aether_resurrect"
+        "aether_resurrect",
+        "aether_context",
+        "aether_git_status",
+        "aether_approvals",
+        "aether_runs"
       ]
     }
   }

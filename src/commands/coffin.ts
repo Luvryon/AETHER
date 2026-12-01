@@ -6,6 +6,7 @@ import { localAnalysis, renderCoffinMarkdown, type CoffinFile, type CoffinData, 
 export { renderCoffinMarkdown };
 export type { CoffinFile, CoffinData };
 import * as G from "../lib/git";
+import { openLoops } from "../engine/loops";
 import { theme, header, ok, warn, note, step, rule, hasAI, noAIHint, type ExitCode } from "../lib/ui";
 
 // ─── Data model (shared with `resurrect`) ──────────────────────────────────────
@@ -97,6 +98,7 @@ export async function runCoffin(message: string, opts: CoffinOptions = {}): Prom
     resume: resumeCommands(cwd),
     source,
     model: source === "ai" ? MODEL : undefined,
+    loops: repo ? openLoops(cwd).lines : [],
   };
 
   try {
@@ -109,6 +111,7 @@ export async function runCoffin(message: string, opts: CoffinOptions = {}): Prom
     return 1;
   }
 
+  if (data.loops?.length) { console.log(); step("Open loops sealed with it:"); data.loops.forEach((l) => note(`   ${l}`)); }
   console.log();
   rule();
   ok(theme.ok.bold("The coffin is sealed.") + theme.dim("  → COFFIN.md"));

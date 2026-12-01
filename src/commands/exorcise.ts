@@ -13,10 +13,10 @@ import { theme, header, ok, warn, fail, note, step, rule, hasAI, noAIHint, type 
 
 // ─── Manifest readers ──────────────────────────────────────────────────────────
 
-function readManifests(dir: string): { deps: Dep[]; files: string[] } {
+function readManifests(dir: string, quiet = false): { deps: Dep[]; files: string[]; errors: string[] } {
   const read = (n: string) => (fs.existsSync(path.join(dir, n)) ? fs.readFileSync(path.join(dir, n), "utf-8") : undefined);
   const r = parseManifests(read("package.json"), read("requirements.txt"));
-  r.errors.forEach((e) => warn(`${e} — skipping.`));
+  if (!quiet) r.errors.forEach((e) => warn(`${e} — skipping.`));
   return r;
 }
 
@@ -94,12 +94,23 @@ async function rewriteUsages(root: string, dep: Dep, z: Zombie, usages: Usage[],
 
 // ─── Command ───────────────────────────────────────────────────────────────────
 
-export interface ExorciseOptions { rewrite?: boolean; apply?: boolean; force?: boolean; online?: boolean; only?: string }
+export interface ExorciseOptions { rewrite?: boolean; apply?: boolean; force?: boolean; online?: boolean; only?: string; json?: boolean }
 
 const SEV_COLOR: Record<Severity, (s: string) => string> = { security: theme.bad, deprecated: theme.warn, legacy: theme.info };
 
 export async function runExorcise(dir: string | undefined, opts: ExorciseOptions = {}): Promise<ExitCode> {
   const root = dir ? path.resolve(process.cwd(), dir) : process.cwd();
+  if (opts.json) {
+    // Machine-readable, side-effect free: no header, no AI, no rewrites. Registry lookups only with --online.
+    const m = readManifests(root, true);
+    if (!m.files.length) { console.log(JSON.stringify({ error: "no manifest", files: [], zombies: [] })); return 1; }
+    const srcFiles = collect(root, new Set([".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".vue", ".py"]));
+    const zombies = m.deps.flatMap((dep) => { const z = dep.eco === "npm" ? NPM[dep.name] : PYPI[dep.name]; if (!z || (opts.only && opts.only !== dep.name)) return []; const u = findUsages(srcFiles, dep); return [{ name: dep.name, version: dep.version, ecosystem: dep.eco, severity: z.severity, reason: z.reason, replacement: z.alt, tip: z.tip, usedInFiles: new Set(u.map((x) => x.file)).size, usages: u.slice(0, 50).map((x) => ({ file: x.file, line: x.line, text: x.text })) }]; });
+    const registry: { name: string; deprecated?: string; lastPublished?: string }[] = [];
+    if (opts.online) for (const d of m.deps.filter((x) => x.eco === "npm" && !NPM[x.name]).slice(0, 60)) { const info = await registryInfo(d.name); if (info && (info.deprecated || (info.modified && (Date.now() - new Date(info.modified).getTime()) / 3.15576e10 >= 3))) registry.push({ name: d.name, deprecated: info.deprecated, lastPublished: info.modified?.slice(0, 10) }); }
+    console.log(JSON.stringify({ files: m.files, dependencies: m.deps.length, errors: m.errors, zombies, registry }, null, 2));
+    return 0;
+  }
   header("🧿", "ZOMBIE DEPENDENCY EXORCIST", "Finding the undead in your manifests", theme.bad);
 
   const { deps, files } = readManifests(root);
@@ -168,6 +179,8 @@ export async function runExorcise(dir: string | undefined, opts: ExorciseOptions
   } else if (found.some((f) => f.usages.length)) {
     if (!hasAI()) noAIHint("migration tips only");
     note("Let the AI rewrite the code for you:  aether exorcise --rewrite   (proposals go to .aether/exorcism/)");
+    const first = found.find((f) => f.usages.length);
+    if (first) note(`Or let the autonomous engine do it in an isolated worktree, tested before anything touches your files:\n    aether run "Replace ${first.dep.name} with ${first.z.alt} and keep the tests passing"`);
   }
 
   rule();
@@ -183,6 +196,7 @@ export const exorciseCommand = new Command("exorcise")
   .option("--apply", "also overwrite the original files (refuses dirty files)")
   .option("--force", "with --apply: overwrite even files with uncommitted changes")
   .option("--online", "check the live npm registry for deprecation / abandonment")
+  .option("--json", "machine-readable output (no AI, no rewrites)")
   .option("--only <pkg>", "only exorcise one package")
   .action(async (dir: string | undefined, o: ExorciseOptions) => {
     process.exitCode = await runExorcise(dir, o);

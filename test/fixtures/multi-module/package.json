@@ -1,0 +1,1 @@
+{"name":"fixture-multi","version":"1.0.0","scripts":{"test":"node --test"},"dependencies":{"left-pad":"1.0.0"}}

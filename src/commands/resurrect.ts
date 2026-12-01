@@ -3,6 +3,7 @@ import * as fs from "fs";
 import * as path from "path";
 import { spawnSync } from "child_process";
 import * as G from "../lib/git";
+import { openLoops } from "../engine/loops";
 import { theme, header, ok, warn, fail, note, rule, timeAgo, type ExitCode } from "../lib/ui";
 import { COFFIN_JSON, type CoffinData } from "./coffin";
 import { coerceCoffin } from "../core/coffin";
@@ -54,6 +55,8 @@ export async function runResurrect(opts: ResurrectOptions = {}): Promise<ExitCod
       return 0;
     }
     fail("No coffin found in this directory.");
+    const live = openLoops(cwd).lines;
+    if (live.length) { console.log(); console.log(theme.warn.bold("  Open loops (live)")); live.forEach((l) => console.log(`  ${theme.warn("▲")} ${l}`)); console.log(); }
     note('Seal one first:  aether coffin "what you were doing"');
     return 1;
   }
@@ -87,6 +90,13 @@ export async function runResurrect(opts: ResurrectOptions = {}): Promise<ExitCod
     console.log();
     if (branch && data.branch && branch !== data.branch) warn(`Branch changed: sealed on ${data.branch}, you are on ${branch}.`);
     if (head && data.head && head !== data.head) warn("HEAD moved since sealing (new commits, pull or rebase).");
+  }
+
+  const loops = openLoops(cwd).lines;
+  if (loops.length) {
+    console.log();
+    console.log(theme.warn.bold("  Open loops (live)"));
+    loops.forEach((l) => console.log(`  ${theme.warn("▲")} ${l}`));
   }
 
   if (opts.open) {

@@ -27,6 +27,8 @@ export interface CoffinData {
   resume: string[];
   source: "ai" | "local";
   model?: string;
+  /** Unfinished business at sealing time (unpushed commits, staged-not-committed, verified runs awaiting apply). */
+  loops?: string[];
 }
 
 
@@ -71,7 +73,7 @@ ${steps}
 ## Files in flight (${d.files.length})
 ${files}
 
-## Resume with
+${d.loops?.length ? `## Open loops\n${d.loops.map((l) => `- ${l}`).join("\n")}\n\n` : ""}## Resume with
 ${resume}
 
 ## Snapshot

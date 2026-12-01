@@ -23,7 +23,12 @@ export async function dispatch(route: Route, original: string): Promise<ExitCode
     case "coffin": return runCoffin(p);
     case "resurrect": return runResurrect();
     case "whisper": return runWhisper(p);
-    case "oath": return runOath(p);
+    case "oath": {
+      // A natural-language request (or an AI router's guess) must never create a commit: validate and preview only.
+      const code = await runOath(p, { commit: false });
+      note('Nothing was committed. To commit:  aether oath commit -m "<message>"   (or just `aether oath` for the guided flow)');
+      return code;
+    }
     case "sweep": return runSweep(undefined);
     case "exorcise": return runExorcise(undefined);
     case "drift": return runDrift(undefined);

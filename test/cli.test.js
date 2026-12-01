@@ -1,6 +1,7 @@
 // End-to-end tests: run the compiled CLI against throw-away git repos.
 // No network and no API key needed — every ritual has an offline engine.
 const test = require("node:test");
+process.env.AETHER_PREAUTH ??= "test,build"; // fixture repositories written by these tests; the OS jail may be unavailable on CI
 const assert = require("node:assert/strict");
 const fs = require("fs");
 const os = require("os");
@@ -145,7 +146,10 @@ test("MCP server: handshake, tool list, a real tool call, and protocol errors", 
   const res = Object.fromEntries(r.stdout.trim().split("\n").map((l) => JSON.parse(l)).map((o) => [o.id, o]));
   assert.equal(Object.keys(res).length, 5, "the notification must not get a response");
   assert.equal(res[1].result.serverInfo.name, "aether");
-  assert.equal(res[2].result.tools.length, 7);
+  // P6 added 12 engine tools; the 7 original rituals must all still be there, unchanged in name.
+  const names = res[2].result.tools.map((t) => t.name);
+  for (const n of ["aether_coffin", "aether_resurrect", "aether_sweep", "aether_drift", "aether_exorcise", "aether_whisper", "aether_oath"]) assert.ok(names.includes(n), n);
+  assert.equal(names.length, 19);
   assert.match(res[3].result.content[0].text, /nobodyCallsMe/);
   assert.equal(res[4].error.code, -32602);
   assert.equal(res[5].error.code, -32601);

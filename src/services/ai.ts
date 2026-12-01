@@ -15,6 +15,11 @@ const MAX_DIFF_CHARS = 8000;
  * Timeouts + zero retries guarantee we fall back to the local engine quickly.
  */
 /** Only https endpoints (or plain http to this machine, for local models and tests) may receive code and the API key. */
+/** AETHER_PROVIDER_PRIVACY=local-only: code and prompts may only go to this machine (a local model). Anything else behaves as if no provider were configured. */
+export const privacyMode = (): "standard" | "local-only" => (process.env.AETHER_PROVIDER_PRIVACY === "local-only" ? "local-only" : "standard");
+export function isLocalBaseUrl(raw: string = BASE_URL): boolean { try { return ["localhost", "127.0.0.1", "[::1]"].includes(new URL(raw).hostname); } catch { return false; } }
+export const providerAllowed = (): boolean => privacyMode() === "standard" || isLocalBaseUrl();
+
 export function assertSafeBaseUrl(raw: string): void {
   let u: URL;
   try { u = new URL(raw); } catch { throw new Error("AETHER_BASE_URL is not a valid URL"); }
@@ -24,6 +29,7 @@ export function assertSafeBaseUrl(raw: string): void {
 
 function client(): OpenAI {
   assertSafeBaseUrl(BASE_URL);
+  if (!providerAllowed()) throw new Error("AETHER_PROVIDER_PRIVACY=local-only: the configured endpoint is not on this machine, nothing was sent");
   return new OpenAI({
     baseURL: BASE_URL,
     apiKey: process.env.NEBIUS_API_KEY as string,
@@ -45,7 +51,7 @@ function stripThinking(s: string): string {
  * THROWS on network/API errors so each command can fall back on its own.
  */
 export async function callAI(system: string, user: string, temperature = 0.5, opts: { redact?: boolean } = {}): Promise<string | null> {
-  if (!hasAI()) return null;
+  if (!hasAI() || !providerAllowed()) return null;
   // Anything that leaves the machine is scrubbed of obvious secrets (keys, tokens, passwords, private keys, URL credentials).
   if (opts.redact !== false) user = redactSecrets(user);
   const res = await client().chat.completions.create({

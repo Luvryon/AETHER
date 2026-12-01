@@ -3,6 +3,7 @@ import * as fs from "fs";
 import * as path from "path";
 import { callAI, extractJson } from "../services/ai";
 import { collect } from "../lib/scan";
+import { changedFiles } from "../lib/git";
 import { analyzeFiles, USAGE_EXTS, type DeadItem } from "../core/sweep";
 import { theme, header, ok, warn, fail, note, step, rule, hasAI, type ExitCode } from "../lib/ui";
 
@@ -48,7 +49,7 @@ async function aiReview(root: string, items: DeadItem[]): Promise<void> {
 
 // ─── Command ───────────────────────────────────────────────────────────────────
 
-export interface SweepOptions { json?: boolean; ai?: boolean; all?: boolean; failOnDead?: boolean }
+export interface SweepOptions { json?: boolean; ai?: boolean; all?: boolean; failOnDead?: boolean; changed?: boolean }
 
 export async function runSweep(target: string | undefined, opts: SweepOptions = {}): Promise<ExitCode> {
   const root = process.cwd();
@@ -57,15 +58,19 @@ export async function runSweep(target: string | undefined, opts: SweepOptions = 
   const rel = path.relative(root, abs).replace(/\\/g, "/");
   const scope = rel && rel !== "" ? rel : null;
 
-  const { items, scanned } = analyze(root, scope);
+  const analysed = analyze(root, scope);
+  const scanned = analysed.scanned;
+  // --changed: report only on files you have touched (references are still counted across the WHOLE project).
+  const touched = opts.changed ? new Set(changedFiles(root).map((f) => f.file)) : null;
+  const items = touched ? analysed.items.filter((i) => touched.has(i.file)) : analysed.items;
 
   if (opts.json) {
-    console.log(JSON.stringify({ scanned, dead: items }, null, 2));
+    console.log(JSON.stringify({ scanned, changedOnly: !!touched, dead: items }, null, 2));
     return opts.failOnDead && items.some((i) => i.confidence === "high") ? 1 : 0;
   }
 
   header("🧹", "DEADCODE HUNTER", "The Graveyard Detective traces every call", theme.accent);
-  note(`Scanned ${scanned} files · tracing function/class references across the whole project`);
+  note(`Scanned ${scanned} files · tracing function/class references across the whole project${touched ? ` · reporting only on ${touched.size} changed file(s)` : ""}`);
   console.log();
 
   if (scanned === 0) { warn("No source files found here."); return 0; }
@@ -108,6 +113,7 @@ export const sweepCommand = new Command("sweep")
   .option("--ai", "ask the AI for a second opinion on risky candidates")
   .option("--all", "show every finding (default: first 40)")
   .option("--fail-on-dead", "exit 1 if high-confidence dead code exists (CI)")
+  .option("--changed", "only report on files changed in your git working tree")
   .action(async (target: string | undefined, o: SweepOptions) => {
     process.exitCode = await runSweep(target, o);
   });

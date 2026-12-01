@@ -9,6 +9,7 @@ import * as G from "../lib/git";
 import { theme, header, ok, warn, fail, note, step, rule, hasAI, noAIHint, type ExitCode } from "../lib/ui";
 
 import { validateCommit, suggestFromFiles, type Verdict } from "../core/oath";
+import { gitSubcommands, runGuided, runStatus } from "./oath-git";
 export { validateCommit, suggestFromFiles, type Verdict };
 
 // ─── Local suggestions (diff-aware, no AI needed) ──────────────────────────────
@@ -194,20 +195,36 @@ function uninstallHook(): ExitCode {
   return 0;
 }
 
-export const oathCommand = new Command("oath")
-  .description("🩸 Judge a commit message; weak oaths are rejected (also a git hook)")
-  .argument("[message...]", "proposed commit message")
-  .option("--no-commit", "validate only, do not run git commit")
-  .option("--strict", "require Conventional Commits format")
-  .option("-f, --force", "commit a weak message anyway (adds a curse trailer)")
-  .option("--install-hook", "install a commit-msg hook in this repo")
-  .option("--uninstall-hook", "remove the hook")
-  .option("--hook <file>", "internal: run as a commit-msg hook")
-  .action(async (parts: string[], o: OathOptions & { installHook?: boolean; uninstallHook?: boolean; hook?: string }) => {
-    if (o.installHook) { process.exitCode = installHook(); return; }
-    if (o.uninstallHook) { process.exitCode = uninstallHook(); return; }
-    if (o.hook) { process.exitCode = await runHook(o.hook, !!o.strict); return; }
-    const message = parts.join(" ").trim();
-    if (!message) { warn('Usage: aether oath "<commit message>"'); process.exitCode = 1; return; }
-    process.exitCode = await runOath(message, o);
-  });
+type LegacyOpts = OathOptions & { installHook?: boolean; uninstallHook?: boolean; hook?: string };
+async function legacyAction(parts: string[], o: LegacyOpts): Promise<void> {
+  if (o.installHook) { process.exitCode = installHook(); return; }
+  if (o.uninstallHook) { process.exitCode = uninstallHook(); return; }
+  if (o.hook) { process.exitCode = await runHook(o.hook, !!o.strict); return; }
+  const message = parts.join(" ").trim();
+  if (!message) {
+    // `aether oath` alone: the guided Git workflow in a terminal; elsewhere a status summary and the usage.
+    if (process.stdin.isTTY && process.stdout.isTTY) { process.exitCode = await runGuided(); return; }
+    await runStatus(false);
+    warn('Usage: aether oath "<message>"  ·  oath status|add|unstage|branch|commit|push|ship  ·  run in a terminal for the guided flow');
+    process.exitCode = 1; return;
+  }
+  process.exitCode = await runOath(message, o);
+}
+function withLegacy(c: Command): Command {
+  return c
+    .argument("[message...]", "proposed commit message")
+    .option("--no-commit", "validate only, do not run git commit")
+    .option("--strict", "require Conventional Commits format")
+    .option("-f, --force", "commit a weak message anyway (adds a curse trailer)")
+    .option("--install-hook", "install a commit-msg hook in this repo")
+    .option("--uninstall-hook", "remove the hook")
+    .option("--hook <file>", "internal: run as a commit-msg hook")
+    .action(legacyAction);
+}
+
+export const oathCommand = withLegacy(new Command("oath").enablePositionalOptions().description("🩸 Git workflow assistant: judge commit messages, stage, branch, commit, push (also a git hook)"));
+// Everything after `--` is a message, never a subcommand: index.ts routes `oath … -- <text>` here (an MCP client or a script
+// passing the text "push" must get a validation, not a push). Hidden from help.
+oathCommand.addCommand(withLegacy(new Command("_msg")), { hidden: true });
+
+gitSubcommands.forEach((c) => oathCommand.addCommand(c));
