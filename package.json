@@ -1,7 +1,7 @@
 {
   "name": "aether-cli",
-  "version": "3.0.0",
-  "description": "AETHER — the haunted terminal. Seven rituals that resurrect context, exorcise zombie dependencies, hunt dead code, translate errors, enforce commit oaths and catch config drift.",
+  "version": "1.0.0",
+  "description": "AETHER \u2014 the haunted terminal. Seven rituals that resurrect context, exorcise zombie dependencies, hunt dead code, translate errors, enforce commit oaths and catch config drift.",
   "main": "dist/index.js",
   "bin": {
     "aether": "./dist/index.js",
@@ -21,10 +21,11 @@
     "build": "tsc",
     "dev": "tsc -w",
     "start": "node dist/index.js",
-    "test": "npm run build && node --test test/cli.test.js test/pbt.test.js test/security.test.js",
+    "test": "npm run build && node --test test/cli.test.js test/pbt.test.js test/security.test.js test/git-foundation.test.js test/engine-core.test.js test/oath-git.test.js test/oath-interactive.test.js test/os-jail.test.js test/security-p9.test.js test/p9-sandbox.test.js test/provider-http.test.js test/engine-run.test.js test/interfaces.test.js test/rituals.test.js test/demo.test.js test/knowledge.test.js",
     "test:web": "npm --prefix web test",
     "test:all": "npm test && npm run test:web",
-    "prepublishOnly": "npm run build"
+    "prepublishOnly": "npm run build",
+    "demo": "npm run build && node scripts/demo.js"
   },
   "keywords": [
     "cli",
