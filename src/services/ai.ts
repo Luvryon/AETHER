@@ -57,12 +57,16 @@ export async function callAI(system: string, user: string, temperature = 0.5, op
   const res = await client().chat.completions.create({
     model: MODEL,
     temperature,
+    // Reasoning models (Nemotron) can burn the whole completion budget thinking and return EMPTY content; a low effort keeps them under the CLI timeout.
+    reasoning_effort: process.env.AETHER_REASONING_EFFORT ?? "low",
+    max_tokens: 8192,
     messages: [
       { role: "system", content: system },
       { role: "user", content: user },
     ],
-  });
-  const text = res.choices[0]?.message?.content;
+  } as never);
+  const m = res.choices[0]?.message as { content?: string | null; reasoning?: string | null; reasoning_content?: string | null } | undefined;
+  const text = m?.content ?? m?.reasoning_content ?? m?.reasoning ?? null;
   return text ? stripThinking(text) : null;
 }
 
