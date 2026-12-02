@@ -35,7 +35,7 @@ for (const reduce of [true, false]) {
       expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("CLI toolkit for lost context and dead code");
       // hero: text, then the rule, then the terminal (stacked, not side by side)
       const hero = document.querySelector(".hero .wrap")!;
-      const kids = [...hero.children].map((e) => e.tagName.toLowerCase() + (e.className ? "." + String(e.className).split(" ")[0] : ""));
+      const _kids = [...hero.children].map((e) => e.tagName.toLowerCase() + (e.className ? "." + String(e.className).split(" ")[0] : ""));
 
       // the terminal window lives inside its stack; the house badge is ABOVE it (a sibling, not inside) and the graveyard BELOW it
       const stack = hero.querySelector(".term-stack")!;

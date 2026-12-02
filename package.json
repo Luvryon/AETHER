@@ -1,7 +1,7 @@
 {
   "name": "aether-cli",
   "version": "1.0.0",
-  "description": "AETHER \u2014 the haunted terminal. Seven rituals that resurrect context, exorcise zombie dependencies, hunt dead code, translate errors, enforce commit oaths and catch config drift.",
+  "description": "AETHER \u2026 the haunted terminal. Seven rituals that resurrect context, exorcise zombie dependencies, hunt dead code, translate errors, enforce commit oaths and catch config drift.",
   "main": "dist/index.js",
   "bin": {
     "aether": "./dist/index.js",
