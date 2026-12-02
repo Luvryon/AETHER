@@ -36,8 +36,15 @@ for (const reduce of [true, false]) {
       // hero: text, then the rule, then the terminal (stacked, not side by side)
       const hero = document.querySelector(".hero .wrap")!;
       const kids = [...hero.children].map((e) => e.tagName.toLowerCase() + (e.className ? "." + String(e.className).split(" ")[0] : ""));
-      expect(kids.indexOf("hr.hero-rule")).toBeGreaterThan(kids.indexOf("p.lede"));
-      expect(kids.indexOf("div.term")).toBeGreaterThan(kids.indexOf("hr.hero-rule"));
+
+      // the terminal window lives inside its stack; the house badge is ABOVE it (a sibling, not inside) and the graveyard BELOW it
+      const stack = hero.querySelector(".term-stack")!;
+      const parts = [...stack.children].map((e) => String(e.className).split(" ")[0]);
+      expect(parts).toEqual(["term-badge", "term"]);
+      expect(stack.querySelector(".term .term-skull")).not.toBeNull();
+      expect(stack.querySelector(".term-badge")!.closest(".term")).toBeNull();
+      expect(stack.querySelector(".term-yard")!.closest(".term")).not.toBeNull();
+      expect([...stack.querySelectorAll("img")].every((i) => i.getAttribute("alt") === "" && i.closest("[aria-hidden=true],img[aria-hidden=true]"))).toBe(true);
       // section order
       const order = ["#rituals", "#offline", ".s4", "#kiro", "#start"].map((s) => document.querySelector(s)!);
       order.forEach((el) => expect(el).toBeTruthy());
@@ -67,13 +74,13 @@ for (const reduce of [true, false]) {
     it("the terminal is real: typing runs the engines, and the oath hook rejects a weak commit", async () => {
       await act(async () => { mount("/terminal"); });
       typeCmd("reset");
-      typeCmd('echo "// wip" >> src/tax.ts');
+      typeCmd('echo "// wip" >> src/logger.ts');
       typeCmd("git add .");
       typeCmd('git commit -m "fix bug"');
       expect(termText()).toMatch(/not an acceptable sacrifice/);
       expect(document.querySelector(".term .claws")).toBeTruthy();
       typeCmd('aether "scan for dead code"');
-      expect(termText()).toMatch(/legacyDiscount/);
+      expect(termText()).toMatch(/legacyDebug/);
     });
 
     it("hostile input stays inert text (there is no HTML path into the DOM)", async () => {

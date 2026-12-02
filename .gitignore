@@ -169,6 +169,12 @@ report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
 web/node_modules/
 web/dist/
 web/copy.md
+web/src.zip
+
+# test output files
+test-out.txt
+test-out2.txt
+test-out3.txt
 
 # Taste Skill working state
 .taste-skill/

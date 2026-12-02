@@ -19,7 +19,9 @@ export function Masthead() {
     if (pathname === "/") document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
     else navigate("/", { state: { scrollTo: id } });
   };
-  const gh = REPO_READY ? { href: REPO, target: "_blank", rel: "noopener noreferrer" } : { href: "#/", onClick: go("start") };
+  const gh = REPO_READY
+    ? { href: REPO, target: "_blank", rel: "noopener noreferrer" }
+    : { href: "#/", onClick: go("start") };
 
   return (
     <header className={`masthead${open ? " open" : ""}`} id="masthead">
@@ -38,6 +40,7 @@ export function Masthead() {
         <nav className="mast-nav" id="mast-nav" aria-label="Primary">
           <NavLink to="/terminal" onClick={() => setOpen(false)}>Terminal</NavLink>
           <NavLink to="/playground" onClick={() => setOpen(false)}>Playground</NavLink>
+          <NavLink to="/dashboard" onClick={() => setOpen(false)}>Dashboard</NavLink>
           {SECTIONS.map((s) => <a key={s.id} href="#/" onClick={go(s.id)}>{s.label}</a>)}
           <a className="only-mobile" {...gh}>GitHub ↗</a>
         </nav>

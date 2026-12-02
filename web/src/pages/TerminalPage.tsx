@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from "react";
+import { Link } from "react-router-dom";
 import { terminalPage as c } from "../content";
 import { gsap } from "../lib/gsap";
 import { Stage } from "../components/Stage";
@@ -26,7 +27,7 @@ export function TerminalPage() {
   }, []);
 
   return (
-    <div className="page sub" ref={root}>
+    <div className="page inner" ref={root}>
       <Stage />
       <div className="wrap pagehead">
         <h1 className="page-h1"><Words text={c.h1} /></h1>
@@ -34,6 +35,7 @@ export function TerminalPage() {
         <div className="chips" role="group" aria-label="Run a scripted demo">
           {c.chips.map(([label, id]) => <button key={id} type="button" className="chip" onClick={() => term.current?.play(id)}>{label}</button>)}
         </div>
+        <p className="muted small demo-note" data-testid="demo-note">This terminal is a <b>demo</b> over a built-in sample project: it runs the real deterministic engines in your browser, but no real repository, Git remote or test run is involved. To run AETHER on <em>your</em> repository (plans, agents, isolated worktree, tests, approvals), start <code>aether serve</code> and open the <Link to="/dashboard">Dashboard</Link>.</p>
         <TerminalWindow ref={term} tall autoFocus />
         <div className="tips">
           {c.tips.map((t) => <div key={t.title}><b>{t.title}</b>{t.body}</div>)}

@@ -13,27 +13,27 @@ describe("browser shell (runs the same engines as the CLI)", () => {
 
   it("edit → status → coffin → resurrect round-trips with the exact edited line", () => {
     const sh = fresh();
-    sh.exec('echo "// wip" >> src/tax.ts');
-    expect(text(sh.exec("git status"))).toMatch(/modified:\s+src\/tax\.ts/);
-    expect(text(sh.exec('aether coffin "fixing tax"'))).toMatch(/coffin is sealed/);
+    sh.exec('echo "// wip" >> src/logger.ts');
+    expect(text(sh.exec("git status"))).toMatch(/modified:\s+src\/logger\.ts/);
+    expect(text(sh.exec('aether coffin "fixing logger"'))).toMatch(/coffin is sealed/);
     const r = text(sh.exec("aether resurrect"));
-    expect(r).toMatch(/fixing tax/);
-    expect(r).toMatch(/src\/tax\.ts:\d+/);
+    expect(r).toMatch(/fixing logger/);
+    expect(r).toMatch(/src\/logger\.ts:\d+/);
   });
 
   it("the oath hook rejects a weak commit and accepts a specific one", () => {
     const sh = fresh();
-    sh.exec('echo "// x" >> src/tax.ts'); sh.exec("git add .");
+    sh.exec('echo "// x" >> src/logger.ts'); sh.exec("git add .");
     const bad = sh.exec('git commit -m "fix bug"');
     expect(bad.reject).toBe(true);
     expect(text(bad)).toMatch(/not an acceptable sacrifice/);
-    expect(text(sh.exec('git commit -m "fix(tax): round the calculated tax to whole rupiah"'))).toMatch(/1 file changed/);
-    expect(text(sh.exec("git log"))).toMatch(/round the calculated tax/);
+    expect(text(sh.exec('git commit -m "fix(logger): suppress duplicate warn output"'))).toMatch(/1 file changed/);
+    expect(text(sh.exec("git log"))).toMatch(/suppress duplicate warn/);
   });
 
   it("sweep, exorcise and drift analyse the demo project with the real engines", () => {
     const sh = fresh();
-    expect(text(sh.exec("aether sweep"))).toMatch(/legacyDiscount/);
+    expect(text(sh.exec("aether sweep"))).toMatch(/legacyDebug/);
     expect(text(sh.exec("aether exorcise"))).toMatch(/moment/);
     expect(text(sh.exec("aether drift"))).toMatch(/STRIPE_SECRET exists in \.env\.production but is missing from \.env\.example/);
   });

@@ -47,7 +47,11 @@ function printStatus(repo: Repo): void {
 }
 function printAddPlan(p: AddPlan): void {
   p.files.forEach((f) => console.log(`     ${f.sensitive ? theme.bad("⚠") : theme.ok("+")} ${f.path}${f.sensitive ? theme.bad(`  (${f.sensitive})`) : ""}`));
-  p.warnings.forEach(warn); if (p.oversized.length) warn(`Oversized: ${p.oversized.join("; ")}`);
+  p.warnings.forEach(warn);
+  if (p.oversized.length) {
+    p.oversized.forEach((o) => warn(`Oversized: ${o}`));
+    note("To stage anyway:  aether oath add --allow-oversize");
+  }
 }
 function printReport(r: ShipReport): void {
   const icon: Record<string, string> = { done: theme.ok("✔"), skipped: theme.dim("–"), planned: theme.info("◦"), blocked: theme.bad("✖"), pending_approval: theme.warn("▲"), denied: theme.bad("✖") };

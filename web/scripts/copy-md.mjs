@@ -12,6 +12,6 @@ L.push("", `### ${c.offline.with.title}`, "");
 c.offline.with.items.forEach((i) => L.push(`- ${i}`));
 L.push("", `## ${c.kiro.h2}`, "", c.kiro.sub, "");
 c.kiro.points.forEach((p) => L.push(`### ${p.title}`, "", p.body, ""));
-L.push(`## ${c.start.h2}`, "", c.start.sub, "", "", c.statement.words.map((x) => x.w).join(" "), "", c.statement.fact, "");
+L.push(`## ${c.start.h2}`, "", c.start.sub, "", "", c.statement.lines.map((line) => line.map((x) => x.w).join(" ")).join(". "), "", c.statement.fact, "");
 writeFileSync(new URL("../copy.md", import.meta.url), L.join("\n"));
 console.log("copy.md written (" + L.join(" ").split(/\s+/).length + " words)");

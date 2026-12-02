@@ -330,7 +330,7 @@ export class Shell {
       const o = new Out().s("b", "AETHER terminal").s("d", " — a real shell over an in-memory project (nothing leaves your browser)\n\n");
       o.t("  ").s("a", 'aether "save my work, I was fixing the reset token"\n').t("  ").s("a", "aether sweep").s("d", "  ·  ").s("a", "drift").s("d", "  ·  ").s("a", "exorcise").s("d", "  ·  ").s("a", 'whisper "<error>"').s("d", "  ·  ").s("a", 'oath "<msg>"\n');
       o.t("  ").s("a", "git status").s("d", "  ·  ").s("a", "git add .").s("d", "  ·  ").s("a", 'git commit -m "fix bug"').s("d", "   ← the oath hook is installed\n");
-      o.t("  ").s("a", 'echo "// wip" >> src/tax.ts').s("d", "  ·  ").s("a", "cat <file>").s("d", "  ·  ").s("a", "ls").s("d", "  ·  ").s("a", "reset\n");
+      o.t("  ").s("a", 'echo "// wip" >> src/logger.ts').s("d", "  ·  ").s("a", "cat <file>").s("d", "  ·  ").s("a", "ls").s("d", "  ·  ").s("a", "reset\n");
       result = { out: o.segs };
     } else if (cmd === "reset") { this.S = fresh(); result = { out: new Out().ok("The project was reset to its original state.").segs }; }
     else if (cmd === "pwd") result = { out: new Out().t("/home/you/demo-shop\n").segs };

@@ -20,6 +20,6 @@ third-party IP and that you own or have permission to use its assets, and the de
 | house.webp | haunted house silhouette (section 2 divider) | TODO | TODO |
 | bunting.webp | Halloween bunting flags | TODO | TODO |
 | witch.webp | witch on a broom silhouette | TODO | TODO |
-| video/skeleton-walk.mp4, .webm | walking skeleton (black background, blended with `screen`) | TODO | TODO |
+| video/skeleton-walk.webm | walking skeleton (black background, blended with `screen`) | TODO | TODO |
 
 Original work in this repository: the logo mark, tombstones, ground and all code.

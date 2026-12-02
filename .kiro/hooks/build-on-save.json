@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Type-check on save",
+      "description": "When a TypeScript source file changes, compile and fix any errors without changing behaviour.",
+      "trigger": "PostFileSave",
+      "matcher": "src/.*[^/]*\\.ts$",
+      "action": {
+        "type": "agent",
+        "prompt": "A source file changed. Run `npm run build`. If it reports TypeScript errors, fix them while keeping behaviour identical and respecting .kiro/steering/tech.md (no shell strings, AI failures must fall back locally)."
+      },
+      "enabled": true
+    }
+  ]
+}

@@ -1,15 +1,23 @@
+.page.home {
+  overflow-x: clip;
+  overflow-y: visible;
+}
+
+main#main {
+  overflow-x: clip;
+}
+
 /* every in-flow child of a page sits above the backdrop */
 .page { position: relative; }
 .page > *:not(.stage) { position: relative; z-index: 2; }
 
 /* ── hero: text on top, a rule, the terminal below ── */
 .hero { padding: clamp(2rem, 5vw, 3.25rem) 0 1.2rem; }
-.lede { font-size: 1.15rem; color: var(--p-muted); max-width: 44rem; margin: 1.2rem 0 1.6rem; }
+.lede { font-size: 1.15rem; color: var(--p-muted); max-width: 44rem; margin: 1.2rem; }
 .cta { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; }
-.proof { display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; margin: 1.4rem 0 0; padding: 0; list-style: none; color: var(--p-muted); font-size: .95rem; }
-.proof li::before { content: ""; display: inline-block; width: .45rem; height: .45rem; border-radius: 50%; background: var(--ok); margin-right: .55rem; vertical-align: .08em; }
-.hero-rule { border: 0; height: 1px; margin: 2rem 0 1.5rem; background: linear-gradient(90deg, transparent, var(--line-strong) 10%, var(--line-strong) 90%, transparent); position: relative; overflow: visible; }
-.hero-rule::after { content: ""; position: absolute; left: 50%; top: -3px; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%; background: var(--err); box-shadow: 0 0 12px 2px rgba(255, 107, 114, .5); }
+.proof { display: block; gap: .4rem 1.6rem; margin: 0; padding: 0; list-style: none; color: var(--p-muted); font-size: .95rem; }
+.proof li { display: flex; align-items: center; gap: .5rem; }
+.proof .proof-ic { flex: none; width: 1em; height: 1em; color: var(--p-accent); }
 .hero .tty { height: clamp(240px, 30vh, 330px); }
 
 /* ── graveyard band ── */
@@ -93,10 +101,61 @@ dl.rituals dt small { display: block; font: 400 .82rem var(--font-text); color: 
 .copy:hover { color: var(--p-ink); border-color: var(--p-accent); }
 
 /* ── footer ── */
-.footer { position: relative; border-top: 1px solid var(--line-strong); padding: 2rem 0 2.4rem; color: var(--p-muted); font-size: .92rem; }
-.foot { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: space-between; align-items: flex-end; }
-.walker { position: absolute; left: 0; bottom: calc(100% - 3px); width: 150px; pointer-events: none; z-index: 40; mix-blend-mode: screen; }
-.walker video { display: block; width: 100%; height: auto; aspect-ratio: 420 / 562; }
-.sign { display: block; width: 130px; transform-origin: 50% 100%; animation: swing 5s ease-in-out infinite alternate; }
-@keyframes swing { from { transform: rotate(-1.8deg); } to { transform: rotate(1.8deg); } }
-@media (prefers-reduced-motion: reduce) { .ghost .bob, .s2 > .totem, .sign { animation: none; } .ghost { transition: none; } dl.rituals .row, .points li { transition: none; } }
+.footer {
+  position: relative;
+  overflow: visible; /* penting: walker boleh keluar ke atas tanpa ke-clip */
+  border-top: 1px solid var(--line-strong);
+  padding: 2rem 0 2.4rem;
+  color: var(--p-muted);
+  font-size: .92rem;
+  z-index: 5;
+}
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+/* walker di atas garis footer — APNG with real alpha, clean frames, no black box */
+.walker {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 4px); /* sedikit di atas border footer, full body visible */
+  width: 145px;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  pointer-events: none;
+  z-index: 40;
+  line-height: 0;
+  overflow: visible;
+}
+.walker img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 290 / 378;
+  max-height: 190px;
+  object-fit: contain;
+  object-position: center bottom;
+  background: transparent;
+  /* no mix-blend needed — asset already has alpha */
+}
+
+.sign {
+  display: block;
+  width: 130px;
+  transform-origin: 50% 100%;
+  animation: swing 5s ease-in-out infinite alternate;
+}
+@keyframes swing {
+  from { transform: rotate(-1.8deg); }
+  to { transform: rotate(1.8deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ghost .bob, .s2 > .totem, .sign { animation: none; }
+  .ghost { transition: none; }
+  dl.rituals .row, .points li { transition: none; }
+}

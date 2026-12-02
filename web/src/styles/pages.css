@@ -1,4 +1,4 @@
-.page.sub { min-height: 80vh; }
+.page.inner { min-height: 80vh; }
 .pagehead { padding-top: clamp(2rem, 5vw, 3.25rem); padding-bottom: 4rem; }
 .pagehead .lede { margin-bottom: 1.4rem; }
 .chips { display: flex; gap: .45rem; flex-wrap: wrap; margin: 0 0 1rem; }

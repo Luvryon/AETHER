@@ -2,8 +2,8 @@ import { useLayoutEffect, useRef } from "react";
 import { statement } from "../content";
 import { gsap } from "../lib/gsap";
 
-/** Each sentence sits on its own line, stepping right, centre, left, then starting over. */
-const ALIGN = ["right", "center", "left"] as const;
+/** Each sentence sits on its own line, stepping left, centre, right, then starting over. */
+const ALIGN = ["left", "center", "right"] as const;
 
 /** Moment: word-highlight. A large statement turns from dim to ink one word at a time as you scroll; key words turn accent. */
 export function Statement() {

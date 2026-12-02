@@ -13,7 +13,7 @@ import { analyzeFiles } from "@core/sweep";
 import type { SourceFile } from "@core/types";
 
 const pad = (s: string, n: number) => (s.length >= n ? s : s + " ".repeat(n - s.length));
-const SWEEP_SAMPLE = "// ---- src/tax.ts ----\nexport function calculateTax(amount: number) { return amount * 0.11; }\nexport function formatPrice(n: number) { return `Rp ${n}`; }\nfunction legacyDiscount(x: number) { return x * 0.9; }\n\n// ---- src/index.ts ----\nimport { formatPrice } from \"./tax\";\nconsole.log(formatPrice(42));\n\n// ---- src/orphan.ts ----\nexport const nobodyImportsMe = 1;\n";
+const SWEEP_SAMPLE = "// ---- src/logger.ts ----\nexport function log(msg: string) { console.log(`[info] ${msg}`); }\nexport function warn(msg: string) { console.warn(`[warn] ${msg}`); }\nfunction legacyDebug(msg: string) { console.log(msg); }\n\n// ---- src/index.ts ----\nimport { log } from \"./logger\";\nlog(\"ready\");\n\n// ---- src/orphan.ts ----\nexport const nobodyImportsMe = 1;\n";
 
 const ALTARS = [
   { id: "whisper", sub: "error translator" },
@@ -114,7 +114,7 @@ export function PlaygroundPage() {
   };
 
   return (
-    <div className="page sub" ref={root}>
+    <div className="page inner" ref={root}>
       <Stage />
       <div className="wrap pagehead">
         <h1 className="page-h1"><Words text={c.h1} /></h1>

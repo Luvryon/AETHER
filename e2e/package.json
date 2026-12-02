@@ -1,0 +1,8 @@
+{
+  "name": "aether-e2e",
+  "private": true,
+  "type": "module",
+  "description": "Optional real-browser end-to-end check of the dashboard. Needs Chrome: set CHROME_PATH, or let @sparticuz/chromium supply one (Linux x64).",
+  "scripts": { "test": "node dashboard.e2e.mjs" },
+  "dependencies": { "@sparticuz/chromium": "^138.0.0", "puppeteer-core": "^24.0.0" }
+}

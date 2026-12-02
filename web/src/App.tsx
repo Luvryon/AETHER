@@ -5,6 +5,7 @@ import { Footer } from "./components/Footer";
 import { Home } from "./pages/Home";
 import { TerminalPage } from "./pages/TerminalPage";
 import { PlaygroundPage } from "./pages/PlaygroundPage";
+import { DashboardPage } from "./pages/DashboardPage";
 
 function ScrollManager() {
   const { pathname, state } = useLocation();
@@ -27,6 +28,7 @@ export function App() {
           <Route path="/" element={<Home />} />
           <Route path="/terminal" element={<TerminalPage />} />
           <Route path="/playground" element={<PlaygroundPage />} />
+          <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>

@@ -72,7 +72,7 @@ export const start = {
   sub: "Needs Node 18 or newer. No API key is needed to try every command.",
   code: [
     ["# install", ""],
-    ["git clone https://github.com/YOUR-USERNAME/AETHER.git && cd AETHER", ""],
+    ["git clone https://github.com/Luvryon/AETHER.git && cd AETHER", ""],
     ["npm install && npm run build && npm link", ""],
     ["", ""],
     ["# optional: turn on the AI layer", ""],
@@ -97,7 +97,7 @@ export const terminalPage = {
   lede: "A real shell over a small shop project. Every aether command runs the same engines as the CLI, and nothing leaves this page.",
   chips: [["Save my work", "coffin"], ["Wake it up", "resurrect"], ["Find dead code", "sweep"], ["Find zombie packages", "exorcise"], ["Translate an error", "whisper"], ["Judge a commit", "oath"], ["Compare env files", "drift"]] as [string, string][],
   tips: [
-    { title: "Make a mess, then freeze it", body: 'Run echo "// wip" >> src/tax.ts, then aether coffin "fixing tax" and aether resurrect.' },
+    { title: "Make a mess, then freeze it", body: 'Run echo "// wip" >> src/logger.ts, then aether coffin "fixing logger" and aether resurrect.' },
     { title: "Meet the oath hook", body: 'Run git add . then git commit -m "fix bug". The hook refuses and offers three better messages.' },
     { title: "Or just ask", body: 'Try aether "any zombie dependencies?". Arrow up recalls history, Tab completes, reset restores the project.' },
   ],
