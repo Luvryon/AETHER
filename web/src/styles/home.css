@@ -7,6 +7,10 @@ main#main {
   overflow-x: clip;
 }
 
+@media (max-width: 700px) {
+  main#main { overflow-x: hidden; }
+}
+
 /* every in-flow child of a page sits above the backdrop */
 .page { position: relative; }
 .page > *:not(.stage) { position: relative; z-index: 2; }
@@ -92,15 +96,53 @@ dl.rituals dt small { display: block; font: 400 .82rem var(--font-text); color: 
 .s6 { position: relative; padding: clamp(11rem, 18vw, 15rem) 0 clamp(7rem, 10vw, 9rem); border-top: 1px solid var(--line); }
 .bunting-wrap { position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: center; pointer-events: none; z-index: 1; }
 .bunting { width: min(60%, 560px); height: auto; transform-origin: 50% 0; }
-.start-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 2.5rem; align-items: center; position: relative; z-index: 2; }
-@media (max-width: 900px) { .start-grid { grid-template-columns: 1fr; } }
-.code-wrap { position: relative; }
-@media (max-width: 700px) {
-  .code-wrap { max-width: 100%; }
-  .code { font-size: .78rem; overflow-x: auto; overflow-y: visible; white-space: pre; word-break: normal; }
+
+/* minmax(0, 1fr) = kolom boleh menyusut, jadi isi <pre> tidak memaksa grid kelebaran */
+.start-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 2.5rem;
+  align-items: center;
+  position: relative;
+  z-index: 2;
 }
-.code { margin: 0; background: #0a080d; border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 1.1rem 1.2rem; overflow: auto; -webkit-overflow-scrolling: touch; font: 400 .85rem / 1.75 var(--font-mono); color: var(--p-ink); }
+.start-main { min-width: 0; }
+@media (max-width: 900px) {
+  .start-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+.code-wrap { position: relative; min-width: 0; max-width: 100%; }
+.code {
+  margin: 0;
+  background: #0a080d;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  padding: 1.1rem 1.2rem;
+  font: 400 .85rem / 1.75 var(--font-mono);
+  color: var(--p-ink);
+  white-space: pre;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
 .code .cm { color: var(--dim); }
+
+/* mobile: teks di-wrap supaya tidak kepotong, ruang atas buat tombol Copy */
+@media (max-width: 700px) {
+  .code {
+    font-size: .76rem;
+    padding-top: 2.6rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    overflow-x: hidden;
+  }
+}
+
+/* Alternatif: mau tetap scroll horizontal di mobile? Ganti blok di atas dengan ini:
+@media (max-width: 700px) {
+  .code { font-size: .76rem; padding-top: 2.6rem; white-space: pre; overflow-x: auto; }
+}
+*/
+
 .copy { position: absolute; right: .7rem; top: .7rem; z-index: 2; font: 500 .75rem var(--font-mono); padding: .35rem .65rem; border-radius: var(--radius); border: 1px solid var(--line-strong); background: var(--p-surface); color: var(--p-muted); cursor: pointer; transition: color .2s, border-color .2s; }
 .copy:hover { color: var(--p-ink); border-color: var(--p-accent); }
 

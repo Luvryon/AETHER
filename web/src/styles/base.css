@@ -1,6 +1,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body { margin: 0; background: var(--p-bg); color: var(--p-ink); font: 400 1.0625rem/1.6 var(--font-text); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+@media (max-width: 700px) { body { overflow-x: hidden; } }
 a { color: inherit; }
 :focus-visible { outline: 2px solid var(--p-accent); outline-offset: 3px; border-radius: 4px; }
 .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 var(--pad); }
