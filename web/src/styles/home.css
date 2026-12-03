@@ -95,7 +95,11 @@ dl.rituals dt small { display: block; font: 400 .82rem var(--font-text); color: 
 .start-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 2.5rem; align-items: center; position: relative; z-index: 2; }
 @media (max-width: 900px) { .start-grid { grid-template-columns: 1fr; } }
 .code-wrap { position: relative; }
-.code { margin: 0; background: #0a080d; border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 1.1rem 1.2rem; overflow: auto; font: 400 .85rem / 1.75 var(--font-mono); color: var(--p-ink); }
+@media (max-width: 700px) {
+  .code-wrap { max-width: 100%; }
+  .code { font-size: .78rem; overflow-x: auto; overflow-y: visible; white-space: pre; word-break: normal; }
+}
+.code { margin: 0; background: #0a080d; border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 1.1rem 1.2rem; overflow: auto; -webkit-overflow-scrolling: touch; font: 400 .85rem / 1.75 var(--font-mono); color: var(--p-ink); }
 .code .cm { color: var(--dim); }
 .copy { position: absolute; right: .7rem; top: .7rem; z-index: 2; font: 500 .75rem var(--font-mono); padding: .35rem .65rem; border-radius: var(--radius); border: 1px solid var(--line-strong); background: var(--p-surface); color: var(--p-muted); cursor: pointer; transition: color .2s, border-color .2s; }
 .copy:hover { color: var(--p-ink); border-color: var(--p-accent); }
@@ -142,6 +146,15 @@ dl.rituals dt small { display: block; font: 400 .82rem var(--font-text); color: 
   object-position: center bottom;
   background: transparent;
   /* no mix-blend needed — asset already has alpha */
+}
+@media (max-width: 700px) {
+  .walker {
+    width: min(145px, 20vw); /* jangan lebih dari 20vw = selalu fit dalam footer */
+    max-width: 100%;
+  }
+  .walker img {
+    max-height: none; /* biarkan aspect-ratio yang ngatur */
+  }
 }
 
 .sign {

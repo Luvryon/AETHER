@@ -39,5 +39,6 @@
 .ring { position: absolute; border: 2px solid #fbe9d0; border-radius: 50%; pointer-events: none; z-index: 4; }
 .flash { position: absolute; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, rgba(255, 255, 255, .95), rgba(255, 200, 120, .5) 45%, transparent 70%); z-index: 4; }
 @media (max-width: 900px) { .balloon-stage { height: 320px; } .witch { top: 150px; } }
-@media (max-width: 700px) { .moon { opacity: .6; } }
+@media (max-width: 700px) { .balloon-stage { height: 100%; min-height: 220px; } }
+@media (max-width: 700px) { .moon { opacity: .6; right: -8vw; width: clamp(220px, 36vw, 460px); } }
 @media (prefers-reduced-motion: reduce) { .cracks, .blob, .band, .bats, .spider, .term.bleed, .pg-panel.bleed { animation: none; } .haunt, .witch { display: none; } .balloon { transform: scale(.9); } }
