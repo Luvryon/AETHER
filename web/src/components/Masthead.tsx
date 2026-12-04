@@ -27,7 +27,7 @@ export function Masthead() {
     <header className={`masthead${open ? " open" : ""}`} id="masthead">
       <div className="mast-meta">
         <div className="wrap">
-          <span className="live"><i />offline-first · v3.0</span>
+          <span className="live"><i />offline-first · v1.0</span>
           <span>Built for Kiroween 2026</span>
         </div>
       </div>
